@@ -10,13 +10,13 @@ App.setup_favorites = () => {
   let all = `#all`
 
   DOM.ev(all, `mouseenter`, () => {
-    if (App.fav_auto_hide_enabled() && App.fav_hover()) {
+    if (App.favorites_bar_enabled() && App.fav_auto_hide_enabled() && App.fav_hover()) {
       App.on_favorites_enter(App.active_mode)
     }
   })
 
   DOM.ev(all, `mouseleave`, () => {
-    if (App.fav_auto_hide_enabled() && App.fav_hover()) {
+    if (App.favorites_bar_enabled() && App.fav_auto_hide_enabled() && App.fav_hover()) {
       App.on_favorites_leave(App.active_mode)
     }
   })
@@ -360,12 +360,18 @@ App.favorites_middle_click = (e) => {
 
 App.do_favorites_bar_show = (mode) => {
   let bar = DOM.el(`#favorites_bar_${mode}`)
-  DOM.show(bar)
+
+  if (bar) {
+    DOM.show(bar)
+  }
 }
 
 App.do_favorites_bar_hide = (mode) => {
   let bar = DOM.el(`#favorites_bar_${mode}`)
-  DOM.hide(bar)
+
+  if (bar) {
+    DOM.hide(bar)
+  }
 }
 
 App.clear_favorite_bar_auto_hide = () => {

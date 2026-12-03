@@ -30,6 +30,11 @@ App.browser().runtime.onMessage.addListener((request, sender, respond) => {
         items: bookmark_items,
         folders: bookmark_folders,
       })
+    }).catch(() => {
+      respond({
+        items: [],
+        folders: [],
+      })
     })
 
     return true

@@ -884,7 +884,7 @@ App.mouse_middle_action = (e, target_el) => {
   App.run_command({cmd, item, from: `middle_click`, e})
 }
 
-App.click_press_action = async (e) => {
+App.click_press_action = (e) => {
   clearInterval(App.auto_click_timeout)
   let target = e.target
   let mode = App.active_mode
@@ -1007,9 +1007,13 @@ App.click_press_action = async (e) => {
     cmd = App.get_setting(`${what}_item_${mode}`)
   }
 
-  if (cmd) {
-    if (await App.run_command({cmd, from: `click_press`, item, e})) {
+  if (cmd && (cmd !== `none`)) {
+    let command = App.get_command(cmd)
+    let args = {cmd, from: `click_press`, item, e}
+
+    if (command && App.check_command(command, args)) {
       App.click_press_triggered = true
+      App.run_command(args)
     }
   }
 }
