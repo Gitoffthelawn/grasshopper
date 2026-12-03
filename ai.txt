@@ -1,4 +1,4 @@
-This project started in 2022, and currently it has over 66k lines of code in total.
+This project started in 2022, and currently it has over 68k lines of code in total.
 
 While technically AI was available at the time, I did not use it to write the code.
 
@@ -15,3 +15,6 @@ This way I keep it orderly, and I know where everything is.
 - Use AI to fix specific issues.
 
 Mainly by pointing to specific files and discussing what I should do.
+
+In December 2026 a general audit and automatic fixes were made using Gemini Neon High.
+The changes done were very clean.

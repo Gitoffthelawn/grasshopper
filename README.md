@@ -1,113 +1,136 @@
 # Grasshopper
 
-[Download](https://addons.mozilla.org/firefox/addon/grasshopper-urls/)
-| [Credits](md/credits.md) | [Lore](md/lore.md) | [Reviews](md/reviews.md) | [Development](md/development.md)
+> *Godspeed You Tab Emperor*
+
+[Download for Firefox](https://addons.mozilla.org/firefox/addon/grasshopper-urls/)
+| [Credits](md/credits.md) | [Lore](md/lore.md) | [Reviews](md/reviews.md) | [Development](md/development.md) | [Privacy](docs/privacy.md)
 
 ![](img/screenshot.jpg)
 
 ## What is this?
 
-It's a tab manager extension for `Firefox` that is used as a sidebar or as a popup. It has almost `1000` settings, allowing extreme configurability and advanced (and niche) features. It has hundreds of commands, which can be launched with a command palette, clicks, or shortcuts.
+Grasshopper is a power-user tab manager extension for **Firefox** (with experimental Chrome support), usable as a **sidebar** or a **popup**. It ships with **930+ settings** across 30 categories and **630+ commands** launchable via a command palette, mouse/wheel events, gestures, or keyboard shortcuts.
 
-The complexity and capabilities are such that I compare it to an `operating system` or a `desktop environment`, when you use Firefox as the engine. The settings manager allow many different kinds of setups, not only aesthetically but functionally, so different vendors could easily create `distros` using specific configurations.
+Its depth and configurability make it feel more like a **desktop environment** or **window manager** built on top of Firefox. Because nearly every aspect of both appearance and behavior can be configured and exported, different setups can be saved, shared, or packaged as distinct "distros."
 
 ---
 
-## Some Features
+## Quick Start
 
-- Tab management. What you'd expect: Focus, move, close, duplicate, tag, color, add icon, set a custom title, pin/unpin, unload, mute. Select multiple tabs.
+1. Install Grasshopper from [Mozilla Add-ons](https://addons.mozilla.org/firefox/addon/grasshopper-urls/) (or load it from source — see [Development](md/development.md)).
+2. Open it with the default browser shortcuts:
+   - `Ctrl+Shift+Space` — Toggle the **Sidebar**
+   - `Ctrl+Space` — Open the **Popup**
+3. Press `Ctrl` twice (`Ctrl Ctrl`) inside Grasshopper to open the **Command Palette** and search all 630+ commands.
+4. Right-click the Grasshopper toolbar button for quick access to modes, browser commands, and popup commands.
+5. Start typing anywhere to filter your tabs immediately.
 
-- Filter. Find tabs by typing. Filter by tab type, with over 30 modes.
+---
 
-- Tab Box. An extra view at the bottom to always have certain tabs in view.
+## Modes
 
-- Filterable Menus. All context menus can be filtered by typing anything, to find items very quickly.
+Switch between five views at any time:
 
-- Go Back. Go to the previously visited tabs with a click of a button.
+- **Tabs** — Manage all tabs in the current window.
+- **Global** — View and switch across tabs from all open browser windows.
+- **History** — Browse and deep-search recent browsing history *(optional permission)*.
+- **Bookmarks** — Browse folders, filter, bookmark tabs, and auto-file with bookmark rules *(optional permission)*.
+- **Closed** — View and restore recently closed tabs.
 
-- Go To Playing Tab. Go to the tabs emitting sound by clicking a button or selecting items from a list.
+---
 
-- Close Tabs. Over 18 ways of closing tabs using different criteria.
+## Features
 
-- Signals. A signal system to interface with programs, using `GET`, `POST`, `PUT`.
+### Tab Management & Organization
+- **Core Operations** — Focus, move, close, duplicate, pin/unpin, unload, reload, mute/unmute, detach to new window, and multi-select tabs.
+- **Tab Groups** — Create, rename, filter, select, and ungroup native browser tab groups, with optional auto-grouping by color or custom icon.
+- **Zones (Headers & Subheaders)** — Create special visual divider tabs to structure your tab list into sections, jump between zones, or select/close entire zone groups.
+- **Tags** — Attach one or more tags to tabs, display them inline or via icons, and filter or batch-edit by tag.
+- **Colors** — Assign custom colors to tabs and choose how they render (icon, border, text, or background).
+- **Custom Icons & Titles** — Define custom icons and custom titles (including prepend/append) per tab, persisted across browser restarts via Firefox sessions.
+- **Containers** — Open tabs in Firefox Multi-Account Containers, detach tabs back to the default container, and display container badges.
+- **Tree Tracking** — Track parent-child tab relationships with tree indicators and operations (go to parent, select/close child nodes) without forcing a rigid tree-style layout.
+- **Pinline** — A configurable separator between pinned and normal tabs displaying live counts and drag-to-pin/unpin support.
+- **Tab Box** — A secondary docked panel to keep specific tab sets (pins, playing, recent, tags, bookmark folders, history picks, etc.) always in view.
+- **Close Tabs** — 16+ targeted closing modes (duplicates, unloaded, loaded, playing, empty, same/other domain, filtered, clusters, grouped, pinned, normal, all, and more).
+- **Obfuscate Tabs** — Scramble tab titles and favicons on demand for privacy, and restore them anytime.
 
-- Title Bar. Set a custom title, or use the date, or display information dynamically. For instance you could show `Now Playing` information if you use `Signals` and check the music you are listening to.
+### Filtering & Navigation
+- **Instant Filtering** — Filter by typing with support for `|` (OR), `&` (AND), quoted phrases, aliases, and 30+ filter modes.
+- **Prefix Queries** — Narrow searches with prefixes like `title:`, `url:`, `re:`, `re_title:`, `re_url:`, `tag:`, `color:`, `zone:`, `container:`, `icon:`, `char:`, and `sim:` (fuzzy similarity).
+- **Filterable Context Menus** — Every context menu can be filtered by typing to jump straight to any entry.
+- **Go Back (Step Back)** — Jump back through previously visited tabs with a button or shortcut.
+- **Playing Tabs** — Quickly jump to or list tabs currently emitting audio.
+- **Idle & Cluster Detection** — Spot idle tabs and automatically group similar/clustered tabs.
 
-- Zones. Create special tabs that act as visual dividers. These are normal tabs, but special within Grasshopper.
+### Automation, Input & Integrations
+- **Command Palette & 630+ Commands** — Every action is a command that can be invoked from the palette, mapped to mouse/keyboard events, placed in menus or favorites, or chained into combos.
+- **Command Combos & Custom Commands** — Chain sequences of commands into reusable combos, or define parameterized custom commands.
+- **Domain & Bookmark Rules** — Automatically apply tags, colors, icons, titles, or target bookmark folders based on URL/title wildcards or regular expressions.
+- **Auto Close** — Automatically close unused tabs after a configurable idle period (with granular exclusions for pinned, playing, muted, edited, media, or zone tabs).
+- **Mouse Events & Gestures** — Map commands to click, double-click, middle-click, click-press, middle-click-press, modifier clicks (`Ctrl`, `Shift`, `Ctrl+Shift`), and scroll wheel across UI elements; middle-click and drag for configurable gestures.
+- **Keyboard Shortcuts** — Bind custom key combinations inside Grasshopper plus up to 10 global browser commands and 10 popup commands.
+- **Auto Click** — Trigger clicks automatically by hovering over items or controls for a configurable delay.
+- **Signals** — Interface with external local scripts or services via `GET`, `POST`, `PUT`, and `DELETE` requests (manual, on startup, or on intervals) — e.g. display "Now Playing" metadata in the title bar or automate tab/settings backups. An example companion server is included in [`more/signals/main.py`](more/signals/main.py).
+- **Cael (Optional AI Assistant)** — Chat, ask how to find settings/commands, or run Grasshopper commands via natural language using your own OpenRouter API key.
 
-- Favorites. A favorites bar that can be placed at any side, with a selection of commands.
+### Appearance & Workspace
+- **Theming & Custom CSS** — Customize background/text/border colors, background images (built-in or uploaded), blur/color effects, fonts, spacing, opacity, and custom CSS.
+- **Themed Week & Auto Color** — Rotate themes by day of the week or shift colors automatically.
+- **Title Bar & Footer** — Display custom titles, live date/clock, dynamic Signal output, tab counts, and quick controls.
+- **Favorites Bar** — Dock a customizable bar of favorite commands on any side, with optional hover auto-hide.
+- **Auto Blur** — Automatically blur the sidebar when the mouse leaves and unblur when it returns.
+- **Warnings** — Configurable confirmation dialogs for destructive actions (closing playing tabs, closing multiple tabs, etc.).
 
-- Obfuscate Tabs. Scramble the text and favicon of a tab so others can't see it. Restore it anytime.
+### Built-in Tools
+- **Notes** — Global scratchpad plus per-tab notes persisted with each tab.
+- **Media Viewer** — Browse images, videos, and audio directly from open tabs, history, or bookmarks.
+- **Datastore** — Save, browse, and restore versioned snapshots of settings, themes, tab URL lists, and notes.
+- **Lock Screen** — Soft-lock the sidebar behind a custom image and optional password.
+- **Extras** — Built-in color picker, calculator, password generator, word counter, gematria, oracle, and a few easter eggs.
 
-- Notes. Simple global notepad to take notes. And per-tab notes to annotate information on specific tabs.
+---
 
-- Cael. AI assistant that can help you with settings and commands, or just talk. This uses OpenRouter.
+## Permissions & Privacy
 
-- Datastore. Data store system to store different versions of settings, notes, or themes.
+Grasshopper runs **100% locally** and collects no telemetry or user data (see [Privacy Policy](docs/privacy.md)).
 
-- Stuff. An assorted collection of small interesting & useful tools, including some easter eggs.
+- **Core permissions** (`tabs`, `sessions`, `storage`, `contextualIdentities`, `cookies`, `contextMenus`, `tabGroups`) are used solely to manage tabs and persist your local settings and per-tab edits.
+- **Optional permissions** (`history`, `bookmarks`, `clipboardRead`, `scripting`, `activeTab`) are only requested when you use a feature that requires them.
+- Network requests are only made if you explicitly configure **Signals** or provide an OpenRouter API key for **Cael**.
 
-- Lock Screen. Lock the sidebar, and optional require a password to unlock. Soft security.
+---
 
-- History. Change the mode to recent browsing history.
+## Building from Source
 
-- Bookmarks. Change the view to bookmarks. Bookmark tabs.
+```bash
+git clone https://github.com/madprops/grasshopper.git
+cd grasshopper
 
-- Closed. Change the view to to view recently closed tabs. Restore tabs.
+# Bundle JS files and generate the Firefox (or Chrome) manifest
+./utils/prepare_firefox.sh
+# or: ./utils/prepare_chrome.sh
+```
 
-- Global. View tabs from all windows.
-
-- Auto Click. Click things by just hovering over them with the mouse for a while.
-
-- Media. View images and videos from tabs.
-
-- Warnings. Get warnings on certain actions. Like warn when closing a tab that is emitting sound. All configurable.
-
-- Footer. Information at the bottom. Tab Box toggle. Other controls.
-
-- Theme. Change background color, text color, background image, font, border colors. Use a custom CSS.
-
-- Colors. Color tabs, and configure how they are seen, like icons, background. Define custom colors.
-
-- Pinline. A separator between pins and normal tabs which shows information.
-
-- Gestures. Middle click and drag to do gestures. Configurable.
-
-- Icons. Define custom icons, add them to tabs. Customize all the icons, including when they are visible, and their positions.
-
-- Tags. Add one or more tags to tabs. Show  them in different ways.
-
-- Shortcuts. Configure and add keyboard shortcuts, map them to any command.
-
-- Combos. Create command combos, which are a sequence of commands. These appears as another command which you can map anywhere.
-
-- Auto Close. Make unused tabs close automatically after some time. This avoids collecting hundreds of tabs.
-
-- Mouse Events. Most UI elements allow to be mapped with commands on click, middle click, middle click press, click press, shift click, ctrl click, ctrl shift click, wheel up, wheel up. Depends on the element.
-
-- Tree. Track which are the parents of the other tabs, which can be used for tab management or visual categorization. This is not tree tab style. This just adds icons on the tabs, and allows some operations.
-
-- Auto Blur. Blur the sidebar when the mouse leaves, unblur it when it enters.
-
-- Containers. Open tabs in containers. Open tabs without containers (restore). Use icons to know which tabs are using containers.
-
-- Commands. Almost 700 commands to perform anything Grasshopper can do, which can be ran with the command palette (ctrl ctrl). They can be mapped to click events, keyboard events, put in the favorites bar, put in any of the many configurable menus, or used in combos.
-
-And more.
+Then load `manifest.json` as a temporary add-on in Firefox via `about:debugging` (or as an unpacked extension in Chrome via `chrome://extensions`). See [md/development.md](md/development.md) for release packaging and development notes.
 
 ---
 
 ## Is this AI slop?
 
-No. It was started in 2022 and it was done entirely from scratch, not using AI. Right now it has around 67k lines of code in total, including the libraries which are included files and half of them were written by me. AI has been used recently (2026) to find and fix some bugs, very focused. And it should stay this way, using only AI as an assistant, not a writer. All the code was written by hand by me, including the formatting, there is no automatic code formatter, but there are linters to find inconsistencies. It uses vanilla javascript, no frameworks.
+No. Grasshopper was started in 2022 and written by hand from scratch without AI. It sits at around **68k lines of code** in total (vanilla JavaScript, no frameworks), including bundled libraries where roughly half were written specifically for this project. AI has only been used recently (2026) in a focused role to help audit and fix specific bugs — and it should stay that way: AI as an assistant, not the author. Formatting and structure are maintained by hand alongside ESLint checks for consistency.
 
 ---
 
-You can contribute by reporting bugs or by explaining how some things can be improved or fixed with concepts, pseudo code, or code examples, but I won't accept pull requests.
+## Contributing
+
+You can contribute by reporting bugs or suggesting improvements with concepts, pseudocode, or small code examples, though pull requests are not accepted.
 
 Email: grasshopper@merkoba.com
 
 ---
+
+## License
 
 Copyright (c) 2022 Merkoba
 
