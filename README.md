@@ -104,7 +104,7 @@ Grasshopper runs **100% locally** and collects no telemetry or user data (see [P
 ## Building from Source
 
 ```bash
-git clone https://github.com/madprops/grasshopper.git
+git clone https://github.com/Merkoba/Grasshopper.git
 cd grasshopper
 
 # Bundle JS files and generate the Firefox (or Chrome) manifest
