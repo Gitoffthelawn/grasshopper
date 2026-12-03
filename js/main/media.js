@@ -337,12 +337,20 @@ App.search_media = (mode, e) => {
   App.show_context({items, e})
 }
 
-App.scroll_media_up = (what = App.active_mode) => {
-  DOM.el(`#window_content_media_${what}`).scrollTop -= App.media_scroll
+App.scroll_media_up = (what = App.current_media_type) => {
+  let el = DOM.el(`#window_content_media_${what}`)
+
+  if (el) {
+    el.scrollTop -= App.media_scroll
+  }
 }
 
-App.scroll_media_down = (what = App.active_mode) => {
-  DOM.el(`#window_content_media_${what}`).scrollTop += App.media_scroll
+App.scroll_media_down = (what = App.current_media_type) => {
+  let el = DOM.el(`#window_content_media_${what}`)
+
+  if (el) {
+    el.scrollTop += App.media_scroll
+  }
 }
 
 App.current_media_item = () => {

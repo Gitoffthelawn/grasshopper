@@ -191,6 +191,7 @@ App.get_all_containers = async () => {
   }
   catch (error) {
     App.error(error)
+    return containers
   }
 }
 
@@ -224,21 +225,24 @@ App.open_in_tab_container = async (item, e, name = ``, close = true) => {
     o_item = active[0]
   }
 
-  async function close_tabs(new_tab_ids, do_close) {
+  async function close_tabs(new_tab_ids, to_close, do_close) {
     if (do_close) {
       if (new_tab_ids.length) {
         await App.update_tab(new_tab_ids.at(-1), {active: true})
       }
 
-      App.close_tabs({selection: active, force: true})
+      if (to_close.length) {
+        App.close_tabs({selection: to_close, force: true})
+      }
     }
   }
 
   async function action(c, do_close) {
     let new_tab_ids = []
+    let to_close = []
 
     for (let it of active) {
-      if (close && App.is_container(it, c.name)) {
+      if (do_close && App.is_container(it, c.name)) {
         continue
       }
 
@@ -246,11 +250,12 @@ App.open_in_tab_container = async (item, e, name = ``, close = true) => {
 
       if (tab) {
         new_tab_ids.push(tab.id)
+        to_close.push(it)
       }
     }
 
     if (new_tab_ids.length) {
-      await close_tabs(new_tab_ids, do_close)
+      await close_tabs(new_tab_ids, to_close, do_close)
     }
   }
 
@@ -273,7 +278,7 @@ App.open_in_tab_container = async (item, e, name = ``, close = true) => {
       text: c.name,
       icon: App.color_icon_square(c.color),
       action: async () => {
-        await action(c, true)
+        await action(c, close)
       },
       middle_action: async () => {
         await action(c, false)
@@ -330,21 +335,20 @@ App.detach_container = async (item, close = true) => {
   }
 
   let new_tab_ids = []
+  let to_close = []
 
   for (let it of active) {
     let tab = await App.create_new_tab({url: it.url}, o_item)
 
     if (tab) {
       new_tab_ids.push(tab.id)
+      to_close.push(it)
     }
   }
 
-  if (close) {
-    if (new_tab_ids.length) {
-      await App.update_tab(new_tab_ids.at(-1), {active: true})
-    }
-
-    App.close_tabs({selection: active, force: true})
+  if (close && new_tab_ids.length) {
+    await App.update_tab(new_tab_ids.at(-1), {active: true})
+    App.close_tabs({selection: to_close, force: true})
   }
 }
 

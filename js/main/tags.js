@@ -92,7 +92,7 @@ App.add_tag = (item, tag) => {
     let tags = App.get_tags(it, false).slice(0)
 
     if (tags.includes(tag)) {
-      return
+      continue
     }
 
     tags.push(tag)
@@ -106,28 +106,29 @@ App.add_tag = (item, tag) => {
 }
 
 App.add_tag_all = (item, tag) => {
-  let active = App.get_active_items({mode: item.mode, item})
-
-  for (let it of active) {
-    App.add_tag(it, tag)
-  }
+  App.add_tag(item, tag)
 }
 
-App.remove_tag = (item, tag) => {
+App.do_remove_tag = (item, tag) => {
   if (App.check_tag_rule(item, tag)) {
     return
   }
 
   let tags = App.get_tags(item, false).filter(x => x !== tag)
+
+  App.apply_edit({what: `tags`, item, value: tags, on_change: (value) => {
+    App.custom_save(item.id, `tags`, value)
+  }})
+}
+
+App.remove_tag = (item, tag) => {
   let active = App.get_active_items({mode: item.mode, item})
 
   App.show_confirm({
     message: `Remove tag? (${active.length})`,
     confirm_action: async () => {
       for (let it of active) {
-        App.apply_edit({what: `tags`, item: it, value: tags, on_change: (value) => {
-          App.custom_save(it.id, `tags`, value)
-        }})
+        App.do_remove_tag(it, tag)
       }
     },
     force: active.length === 1,
@@ -135,11 +136,7 @@ App.remove_tag = (item, tag) => {
 }
 
 App.remove_tag_all = (item, tag) => {
-  let active = App.get_active_items({mode: item.mode, item})
-
-  for (let it of active) {
-    App.remove_tag(it, tag)
-  }
+  App.remove_tag(item, tag)
 }
 
 App.wipe_tag = () => {
@@ -168,7 +165,7 @@ App.do_wipe_tag = (tag) => {
     message: `Wipe tag? (${tag}) (${items.length})`,
     confirm_action: () => {
       for (let item of items) {
-        App.remove_tag(item, tag)
+        App.do_remove_tag(item, tag)
       }
     },
   })

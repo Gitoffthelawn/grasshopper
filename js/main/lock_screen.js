@@ -32,6 +32,11 @@ App.start_lock_screen = () => {
 }
 
 App.lock_screen = async () => {
+  if (App.is_popup()) {
+    App.open_command(`lock_screen`)
+    return
+  }
+
   App.start_lock_screen()
   App.hide_window()
 

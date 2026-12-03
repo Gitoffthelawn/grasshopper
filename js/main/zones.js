@@ -31,8 +31,17 @@ App.insert_header = async (args = {}) => {
   }
 
   let tab = await App.open_new_tab({url: App.header_url, index, pinned, active: false})
+
+  if (!tab) {
+    return
+  }
+
   await App.wait_for_tab_load(tab.id)
   let header = App.get_item_by_id(args.item.mode, tab.id)
+
+  if (!header) {
+    return
+  }
 
   if (active.length > 1) {
     for (let it of active.slice(1, -1)) {
@@ -111,6 +120,11 @@ App.header_group = (item) => {
     if (it === item) {
       selected.push(it)
       waypoint = true
+
+      if (i === (items.length - 1)) {
+        select = true
+      }
+
       continue
     }
   }
@@ -249,7 +263,7 @@ App.check_header_first = (item) => {
 App.focus_header_first = (item, from, scroll = `nearest_smooth`) => {
   let next = App.get_other_item({mode: item.mode, item, wrap: false})
 
-  if (next.active) {
+  if (!next || next.active) {
     return
   }
 
@@ -406,13 +420,18 @@ App.remove_all_zones = () => {
 }
 
 App.close_header_group = (item, header = true) => {
-  App.select_header_group(item)
+  let group = App.header_group(item)
 
   if (!header) {
-    App.toggle_selected({item, what: false})
+    group = group.filter(x => x !== item)
+  }
+
+  if (!group.length) {
+    return
   }
 
   App.close_tabs({
+    selection: group,
     cancel_action: () => {
       App.deselect({mode: `tabs`})
     },
@@ -461,6 +480,11 @@ App.zones_unlocked = (mode) => {
 
 App.move_zone_prepare = (item) => {
   let items = App.get_active_items({item})
+
+  if (!items.length) {
+    return [items, [], -1]
+  }
+
   let first_index = App.get_item_element_index({element: items[0].element})
   let tabs = App.get_items(`tabs`)
   return [items, tabs, first_index]
@@ -587,16 +611,21 @@ App.fill_subheaders = (e) => {
   })
 }
 
-App.do_fill_headers = (num, full = true) => {
+App.do_fill_headers = async (num, full = true) => {
   App.close_headers(true)
   App.close_subheaders(true)
 
-  let tabs = App.get_normal_tabs()
+  let tabs = App.get_normal_tabs().filter(x => !x.header)
   let step = parseInt(tabs.length / (num + 1))
+
+  if (step < 1) {
+    return
+  }
+
   let items = tabs.filter((_, i) => ((i % step) === 0) && (i > 0)).slice(0, num)
 
   for (let item of items) {
-    App.insert_header({item, full, random_title: true})
+    await App.insert_header({item, full, random_title: true})
   }
 }
 
@@ -657,7 +686,8 @@ App.move_to_zone = (zone, item, position = `top`) => {
     App.move_zone_move(tabs, zone, direction)
   }
   else if (position === `bottom`) {
-    let direction = last_item < first_index ? `up` : `down`
+    let last_index = App.get_item_element_index({element: last_item.element})
+    let direction = last_index < first_index ? `up` : `down`
     App.move_zone_move(tabs, last_item, direction)
   }
 }

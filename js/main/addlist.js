@@ -1179,12 +1179,18 @@ Addlist.swap_menus = (id_1, id_2) => {
 
 Addlist.fill_ids = (id) => {
   let oargs = Addlist.oargs(id)
-  let lines = oargs.get_data(id)
+  let lines = oargs.get_data(id).map(x => ({...x}))
+  let existing = new Set(lines.map(x => x._id_).filter(Boolean))
   let filled = false
 
   for (let item of lines) {
     if (!item._id_) {
+      while (existing.has(`autoid_${Addlist.fill_id}`)) {
+        Addlist.fill_id += 1
+      }
+
       item._id_ = `autoid_${Addlist.fill_id}`
+      existing.add(item._id_)
       Addlist.fill_id += 1
       filled = true
     }

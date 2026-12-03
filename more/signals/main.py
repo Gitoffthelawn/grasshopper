@@ -13,8 +13,8 @@ from pathlib import Path
 # Main flask app
 app = Flask(__name__)
 
-# Allow cross-origin requests
-CORS(app)
+# Allow cross-origin requests only from browser extensions
+CORS(app, origins=[r"^moz-extension://.*", r"^chrome-extension://.*"])
 
 # The port to run the server on
 port = 5000
@@ -55,7 +55,12 @@ def output(args):
 
 
 def get_arg(name):
-    return request.json.get(name)
+    data = request.get_json(silent=True)
+
+    if isinstance(data, dict):
+        return data.get(name)
+
+    return None
 
 
 def get_seconds():
@@ -218,7 +223,13 @@ def music_seek_b():
 
 @app.route("/words", methods=["POST"])
 def random_words():
-    num = get_arg("num") or 2
+    raw_num = get_arg("num")
+
+    try:
+        num = int(raw_num) if raw_num is not None else 2
+    except (TypeError, ValueError):
+        num = 2
+
     return words(num, True)
 
 
@@ -285,8 +296,10 @@ def active_test():
 
     if request.content_type == "application/json":
         data = get_arg("active")
-        print(data)
-        msg = f"URL: {data["url"]} | Pinned: {data["pinned"]}"
+
+        if isinstance(data, dict):
+            print(data)
+            msg = f"URL: {data.get('url')} | Pinned: {data.get('pinned')}"
 
     if not msg:
         msg = "You sent nothing"
@@ -298,4 +311,4 @@ def active_test():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=port, debug=debug)
+    app.run(host="127.0.0.1", port=port, debug=debug)

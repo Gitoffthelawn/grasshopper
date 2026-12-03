@@ -37,6 +37,7 @@ App.do_show_mode = async (args = {}) => {
 
     if (!perm) {
       App.permission_msg(`Bookmarks`)
+      return
     }
   }
 
@@ -204,7 +205,7 @@ App.do_show_mode = async (args = {}) => {
 }
 
 App.get_mode_index = (mode) => {
-  for (let [i, m] of App.modes) {
+  for (let [i, m] of App.modes.entries()) {
     if (m === mode) {
       return i
     }

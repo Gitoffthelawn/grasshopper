@@ -1997,7 +1997,7 @@ App.build_settings = () => {
         {cmd: `open_new_tab`},
         {cmd: `reopen_tab`},
         {cmd: App.separator_string},
-        {cmd: `show_tab_info`},
+        {cmd: `show_tabs_info`},
         {cmd: `sort_tabs`},
         {cmd: `open_tab_urls`},
         {cmd: `show_tab_urls`},

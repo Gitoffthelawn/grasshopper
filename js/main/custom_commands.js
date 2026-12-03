@@ -170,7 +170,8 @@ App.run_custom_command = (cmd, item, e) => {
   let action = App.custom_command_actions[cmd.action]
 
   if (action) {
-    let items = App.get_active_items({mode: item.mode, item})
+    let mode = item ? item.mode : App.active_mode
+    let items = App.get_active_items({mode, item})
     action({cmd, item, items, e})
   }
 }

@@ -1,6 +1,6 @@
 App.get_mouse_item = (mode, target) => {
   if (!App.mouse_valid_type(target)) {
-    return
+    return [undefined, undefined]
   }
 
   let tb_item = DOM.parent(target, [`.tab_box_tabs_item`])

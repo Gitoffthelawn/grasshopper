@@ -218,7 +218,7 @@ const ColorLib = (function() {
 
         for (let i = 0; i < rgb.length; i++) {
           let split = rgb[i]
-            .replace(`rgb(`, ``)
+            .replace(/rgba?\(/, ``)
             .replace(`)`, ``)
             .split(`,`)
           array[i] = split.map(x => parseInt(x))
@@ -226,7 +226,7 @@ const ColorLib = (function() {
       }
       else {
         let split = rgb
-          .replace(`rgb(`, ``)
+          .replace(/rgba?\(/, ``)
           .replace(`)`, ``)
           .split(`,`)
         array = split.map(x => parseInt(x))
@@ -380,7 +380,7 @@ const ColorLib = (function() {
               return null // ErrorCheck
             }
 
-            RGB[0] = i(d[0].slice(4)),
+            RGB[0] = i(d[0].split(`(`)[1]),
             RGB[1] = i(d[1]),
             RGB[2] = i(d[2]),
             RGB[3] = d[3] ? parseFloat(d[3]) : -1

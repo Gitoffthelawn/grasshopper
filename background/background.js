@@ -24,7 +24,11 @@ function open_sidebar_mode(mode, tab) {
 
 function browser_command(num) {
   try {
-    App.browser().runtime.sendMessage({action: `browser_command`, number: num})
+    let res = App.browser().runtime.sendMessage({action: `browser_command`, number: num})
+
+    if (res && res.catch) {
+      res.catch(() => {})
+    }
   }
   catch (err) {
     // Ignore error if receiving end does not exist
@@ -154,13 +158,6 @@ App.browser().runtime.onInstalled.addListener(() => {
   })
 
   App.browser().contextMenus.create({
-    id: `sidebar_open_global`,
-    parentId: `sidebar_menu`,
-    title: `Open Global`,
-    contexts: [`action`],
-  })
-
-  App.browser().contextMenus.create({
     id: `browser_commands`,
     title: `Browser Command`,
     contexts: [`action`],
@@ -223,11 +220,21 @@ App.browser().contextMenus.onClicked.addListener((info, tab) => {
 
 App.browser().runtime.onMessage.addListener((request, sender, send_response) => {
   if (request.action === `boost_tab`) {
+    let scripting = App.browser().scripting
+
+    if (!scripting) {
+      return
+    }
+
     try {
-      App.browser().scripting.executeScript({
+      let res = scripting.executeScript({
         target: {tabId: request.tab_id},
         files: [`js/content.js`],
       })
+
+      if (res && res.catch) {
+        res.catch(() => {})
+      }
     }
     catch (err) {
       // Ignore

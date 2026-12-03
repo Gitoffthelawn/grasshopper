@@ -307,7 +307,11 @@ App.extra_menu_items = (o_items) => {
 App.item_menu_item = (items, cmd, obj) => {
   let command = App.get_command(cmd)
 
-  if (App.item_menu_too_many || (command && App.check_command(command, obj))) {
+  if (!command) {
+    return
+  }
+
+  if (App.item_menu_too_many || App.check_command(command, obj)) {
     obj.from = `item_menu`
     obj.e = App.item_menu_args.e
     obj.mode = App.item_menu_args.item.mode

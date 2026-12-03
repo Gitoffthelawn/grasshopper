@@ -526,6 +526,10 @@ NeedContext.select_action = (e, index = NeedContext.index, mode = `mouse`) => {
   let y = NeedContext.last_y
 
   let show_below = (items) => {
+    if (!items || !items.length) {
+      return
+    }
+
     NeedContext.get_layer().last_index = index
     NeedContext.level += 1
 

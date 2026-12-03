@@ -49,7 +49,7 @@ App.create_window = (args) => {
     content.append(args.element.cloneNode(true))
   }
   else {
-    let content_html = App.get_template(args.id)
+    content_html = App.get_template(args.id)
 
     if (content_html) {
       content.innerHTML = content_html
@@ -330,7 +330,8 @@ App.is_sidebar = () => {
 }
 
 App.window_text = (win) => {
-  let text = `${win.title.substring(0, 25).trim()} (ID: ${win.id})`
+  let title = win.title || `Window`
+  let text = `${title.substring(0, 25).trim()} (ID: ${win.id})`
   let audible = win.tabs.some(tab => tab.audible)
 
   if (audible) {

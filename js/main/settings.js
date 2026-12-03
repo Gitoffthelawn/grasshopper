@@ -1885,7 +1885,7 @@ App.add_list_setting = (what, setting, value, action) => {
     App.settings_list_id += 1
   }
 
-  let items = App.get_setting(setting)
+  let items = App.clone(App.get_setting(setting))
 
   if (what === `append`) {
     items.push(value)

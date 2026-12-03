@@ -6,6 +6,20 @@ App.setup_favorites = () => {
   App.favorites_bar_hide_debouncer = App.create_debouncer((mode) => {
     App.do_favorites_bar_hide(mode)
   }, App.get_setting(`favorites_bar_hide_delay`))
+
+  let all = `#all`
+
+  DOM.ev(all, `mouseenter`, () => {
+    if (App.fav_auto_hide_enabled() && App.fav_hover()) {
+      App.on_favorites_enter(App.active_mode)
+    }
+  })
+
+  DOM.ev(all, `mouseleave`, () => {
+    if (App.fav_auto_hide_enabled() && App.fav_hover()) {
+      App.on_favorites_leave(App.active_mode)
+    }
+  })
 }
 
 App.favorites_bar_enabled = () => {
@@ -66,20 +80,6 @@ App.create_favorites_bar = (mode) => {
 
   DOM.ev(container, `mouseleave`, () => {
     if (App.fav_auto_hide_enabled() && !App.fav_hover()) {
-      App.on_favorites_leave(mode)
-    }
-  })
-
-  let all = `#all`
-
-  DOM.ev(all, `mouseenter`, () => {
-    if (App.fav_auto_hide_enabled() && App.fav_hover()) {
-      App.on_favorites_enter(mode)
-    }
-  })
-
-  DOM.ev(all, `mouseleave`, () => {
-    if (App.fav_auto_hide_enabled() && App.fav_hover()) {
       App.on_favorites_leave(mode)
     }
   })
@@ -345,7 +345,7 @@ App.favorites_middle_click = (e) => {
     return
   }
 
-  let cmd = App.get_setting(`middle_click_favorites`)
+  let cmd = App.get_setting(`middle_click_favorites_button`)
   let command = App.get_command(cmd)
 
   if (command) {

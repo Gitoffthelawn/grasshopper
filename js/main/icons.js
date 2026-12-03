@@ -984,7 +984,7 @@ App.check_custom_icon = (item) => {
 
   if (App.check_icon_active(`custom`, item) && App.icon_enabled(`custom`, item)) {
     let custom_icon = App.get_icon(item)
-    custom_icon_el.innerHTML = custom_icon
+    custom_icon_el.textContent = custom_icon
     custom_icon_el.dataset.content = custom_icon
     DOM.show(custom_icon_el)
 

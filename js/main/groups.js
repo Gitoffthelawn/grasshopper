@@ -13,15 +13,14 @@ App.group_tabs = async (item) => {
     let active = App.get_active_items({mode: item.mode, item})
 
     for (let tab of active) {
-      await App.change_group(tab, name)
-      App.check_group(tab)
+      App.change_group(tab, name, undefined, true)
     }
   })
 }
 
-App.change_group = (item, name, id) => {
+App.change_group = (item, name, id, check = false) => {
   App.change_group_args.push({
-    item, name, id,
+    item, name, id, check,
   })
 
   App.change_group_debouncer.call()
@@ -34,6 +33,10 @@ App.change_group_action = async () => {
   for (let item of items) {
     try {
       await App.change_group_item(item)
+
+      if (item.check) {
+        App.check_group(item.item)
+      }
     }
     catch (err) {
       App.error(err)
@@ -82,16 +85,23 @@ App.ungroup_tabs = (item, edit = true, force = false) => {
     message: `Ungroup tabs? (${ids.length})`,
     confirm_action: async () => {
       for (let tab of items) {
-        if (edit && App.is_color_group(item)) {
-          App.edit_tab_color({item, force: true})
-        }
-        else if (edit && App.is_icon_group(item)) {
-          App.edit_tab_icon({item, force: true})
-        }
+        let was_color = edit && App.is_color_group(tab)
+        let was_icon = edit && App.is_icon_group(tab)
 
         await App.ungroup_tab(tab)
         tab.ungrouping = false
         App.update_group_item(tab)
+
+        if (was_color) {
+          App.apply_edit({what: `color`, item: tab, value: ``, on_change: (value) => {
+            App.custom_save(tab.id, `color`, value)
+          }})
+        }
+        else if (was_icon) {
+          App.apply_edit({what: `icon`, item: tab, value: ``, on_change: (value) => {
+            App.custom_save(tab.id, `icon`, value)
+          }})
+        }
       }
     },
     force,
@@ -273,6 +283,10 @@ App.get_group_tabs = (group = ``) => {
   let items = []
 
   for (let tab of App.get_items(`tabs`)) {
+    if (!App.is_grouped(tab)) {
+      continue
+    }
+
     if (!group || (tab.group === group)) {
       items.push(tab)
     }

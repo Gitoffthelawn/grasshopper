@@ -65,8 +65,8 @@ App.do_check_pinline = () => {
     right = `${n2} ${s2}`
   }
 
-  let sep = `&nbsp;&nbsp;+&nbsp;&nbsp;`
-  pinline.innerHTML = `${left}${sep}${right}`
+  let sep = `\u00A0\u00A0+\u00A0\u00A0`
+  pinline.textContent = `${left}${sep}${right}`
 
   if (App.tooltips()) {
     pinline.title = `This is the Pinline.\nPinned tabs above. Normal tabs below`

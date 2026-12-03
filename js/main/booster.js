@@ -1,4 +1,7 @@
 App.booster_permissions = {
+  permissions: [
+    `scripting`,
+  ],
   origins: [
     `<all_urls>`,
   ],

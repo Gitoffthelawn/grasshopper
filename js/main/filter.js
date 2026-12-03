@@ -227,29 +227,41 @@ App.do_filter = async (args = {}) => {
   }
 
   let regexes = []
-  let and_parts = App.filter_parts(value, `&`)
-  let look = `(?=.*`
-  let and_join
+  let escape = !by_what.startsWith(`re`)
+  let special_by = by_what.startsWith(`re`) || by_what.startsWith(`char`) || by_what.startsWith(`sim`)
+  let and_parts = special_by ? [value] : App.filter_parts(value, `&`)
+  let regex
 
   if (and_parts.length > 1) {
-    and_join = `${look}${and_parts.join(`)${look}`)}).*`
+    let sub_regexes = []
+
+    for (let part of and_parts) {
+      let sub = App.make_filter_regex({
+        value: part,
+        quotes: quotes_enabled,
+        escape,
+        by_what,
+      })
+
+      if (sub) {
+        sub_regexes.push(sub)
+      }
+    }
+
+    if (sub_regexes.length) {
+      regex = {
+        test: (text) => sub_regexes.every(r => r.test(text)),
+      }
+    }
   }
   else {
-    and_join = value
+    regex = App.make_filter_regex({
+      value,
+      quotes: quotes_enabled,
+      escape,
+      by_what,
+    })
   }
-
-  let escape = true
-
-  if (by_what.startsWith(`re`)) {
-    escape = false
-  }
-
-  let regex = App.make_filter_regex({
-    value: and_join,
-    quotes: quotes_enabled,
-    escape,
-    by_what,
-  })
 
   if (!regex) {
     return
@@ -381,11 +393,16 @@ App.do_filter = async (args = {}) => {
     }
 
     if (!match && only_these_check) {
-      if (only_these.includes(item)) {
+      let in_only = search ? only_these.some(x => x.url === item.url) : only_these.includes(item)
+
+      if (in_only) {
         match = check_match(item)
       }
       else {
-        App.hide_item(item)
+        if (!search) {
+          App.hide_item(item)
+        }
+
         continue
       }
     }
@@ -1110,18 +1127,27 @@ App.filter_mode_text = (args = {}) => {
   else if (args.name) {
     if (args.name.startsWith(`tag-`)) {
       let filter_mode = App.get_filter_mode(args.mode, `tag_menu`)
-      icon = filter_mode.icon
+
+      if (filter_mode) {
+        icon = filter_mode.icon
+      }
     }
     else if (args.name === `icon-all`) {
       let filter_mode = App.get_filter_mode(args.mode, `icon_menu`)
-      icon = filter_mode.icon
+
+      if (filter_mode) {
+        icon = filter_mode.icon
+      }
     }
     else if (args.name.startsWith(`color-`)) {
       let color = args.name.replace(`color-`, ``)
 
       if (color === `all`) {
         let filter_mode = App.get_filter_mode(args.mode, `color_menu`)
-        icon = filter_mode.icon
+
+        if (filter_mode) {
+          icon = filter_mode.icon
+        }
       }
       else {
         icon = App.color_icon(color)
@@ -1132,7 +1158,10 @@ App.filter_mode_text = (args = {}) => {
     }
     else if (args.name.startsWith(`container-`)) {
       let name = args.name.replace(`container-`, ``)
-      icon = App.color_icon_square(App.container_data[name].color)
+
+      if (App.container_data[name]) {
+        icon = App.color_icon_square(App.container_data[name].color)
+      }
     }
     else if (args.name.startsWith(`group-`)) {
       icon = App.group_icon

@@ -194,15 +194,15 @@ App.show_tab_list = async (args = {}) => {
           await App.unmute_tab(tab.id)
 
           if (!tab.playing) {
-            icon.innerHTML = ``
+            icon.textContent = ``
           }
           else {
-            icon.innerHTML = playing_icon
+            icon.textContent = playing_icon
           }
         }
         else if (tab.playing) {
           await App.mute_tab(tab.id)
-          icon.innerHTML = muted_icon
+          icon.textContent = muted_icon
         }
       },
     }

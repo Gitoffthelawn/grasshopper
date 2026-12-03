@@ -227,7 +227,7 @@ App.get_selected = (mode = App.active_mode) => {
 
 App.set_selected = (item) => {
   if (!item) {
-    App.remove_selected_class(item.mode)
+    App.remove_selected_class(App.active_mode)
     return
   }
 
@@ -1066,7 +1066,7 @@ App.deselect_all = (mode, select = `selected`) => {
 App.get_active_items = (args = {}) => {
   let def_args = {
     multiple: true,
-    mode: args.active_mode,
+    mode: App.active_mode,
   }
 
   App.def_args(def_args, args)
@@ -1620,6 +1620,12 @@ App.toggle_auto_scroll = () => {
 }
 
 App.start_item_observer = (mode) => {
+  let prev = App[`item_observer_${mode}`]
+
+  if (prev) {
+    prev.disconnect()
+  }
+
   let root = DOM.el(`#${mode}_container`)
   let options = {root, rootMargin: `150px 0px`, threshold: 0}
 

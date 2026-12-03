@@ -88,7 +88,7 @@ App.setup_tabs = () => {
 
     App.debug(`Tab Moved: ID: ${id}`, App.debug_tabs)
 
-    if (info.windowId === App.window_id) {
+    if ((info.windowId === App.window_id) && App.tabs_normal()) {
       App.move_item(`tabs`, info.fromIndex, info.toIndex)
     }
   })
@@ -713,13 +713,15 @@ App.update_tabs_index = async (items, direction) => {
       let index = data.index
       let index_2 = data.index_2
 
-      if (item.pinned) {
-        if (index > pinline) {
-          await App.unpin_tab(item.id)
+      if (pinline !== -1) {
+        if (item.pinned) {
+          if (index > pinline) {
+            await App.unpin_tab(item.id)
+          }
         }
-      }
-      else if (index < pinline) {
-        await App.pin_tab(item.id)
+        else if (index < pinline) {
+          await App.pin_tab(item.id)
+        }
       }
 
       if (item.group && (item.group !== -1)) {
@@ -968,8 +970,14 @@ App.detach_tab = async (item) => {
 }
 
 App.move_tabs_to_new_window = async (item) => {
-  if (App.get_active_items({mode: `tabs`, item}).length === 1) {
-    await App.detach_tab(item)
+  let active = App.get_active_items({mode: `tabs`, item})
+
+  if (!active.length) {
+    return
+  }
+
+  if (active.length === 1) {
+    await App.detach_tab(active[0])
   }
   else {
     let info = await App.browser().windows.create({focused: false})
@@ -1063,17 +1071,15 @@ App.move_tabs_vertically = (direction, item) => {
 }
 
 App.get_first_normal_index = () => {
-  let i = -1
+  let items = App.get_items(`tabs`)
 
-  for (let item of App.get_items(`tabs`)) {
-    i += 1
-
+  for (let [i, item] of items.entries()) {
     if (!item.pinned) {
       return i
     }
   }
 
-  return i
+  return items.length
 }
 
 App.divide_tabs = (filter) => {
@@ -1462,13 +1468,16 @@ App.get_new_tab_args = (item, from, args) => {
   }
   else if (item && [`above`, `below`].includes(new_mode)) {
     let indx = items.indexOf(item)
-    pinned = item.pinned
 
-    if (new_mode === `above`) {
-      index = indx
-    }
-    else if (new_mode === `below`) {
-      index = indx + 1
+    if (indx !== -1) {
+      pinned = item.pinned
+
+      if (new_mode === `above`) {
+        index = indx
+      }
+      else if (new_mode === `below`) {
+        index = indx + 1
+      }
     }
   }
 
@@ -1838,7 +1847,7 @@ App.make_tabs_new = (item) => {
         continue
       }
 
-      App.create_new_tab({}, tab, `cmd_below`)
+      await App.create_new_tab({}, tab, `cmd_below`)
     }
   }
 
@@ -1898,16 +1907,46 @@ App.boost_tab = async (item) => {
   await App.browser().runtime.sendMessage({action: `boost_tab`, tab_id: item.id})
 }
 
-App.wait_for_tab_load = (tab_id) => {
+App.wait_for_tab_load = (tab_id, timeout = 10000) => {
   return new Promise((resolve) => {
-    let listener = (id, info) => {
+    let done = false
+    let timer
+
+    function finish() {
+      if (done) {
+        return
+      }
+
+      done = true
+      clearTimeout(timer)
+      App.browser().tabs.onUpdated.removeListener(on_updated)
+      App.browser().tabs.onRemoved.removeListener(on_removed)
+      resolve()
+    }
+
+    function on_updated(id, info) {
       if ((id === tab_id) && (info.status === `complete`)) {
-        App.browser().tabs.onUpdated.removeListener(listener)
-        resolve()
+        finish()
       }
     }
 
-    App.browser().tabs.onUpdated.addListener(listener)
+    function on_removed(id) {
+      if (id === tab_id) {
+        finish()
+      }
+    }
+
+    App.browser().tabs.onUpdated.addListener(on_updated)
+    App.browser().tabs.onRemoved.addListener(on_removed)
+    timer = setTimeout(finish, timeout)
+
+    App.browser().tabs.get(tab_id).then((tab) => {
+      if (!tab || (tab.status === `complete`)) {
+        finish()
+      }
+    }).catch(() => {
+      finish()
+    })
   })
 }
 

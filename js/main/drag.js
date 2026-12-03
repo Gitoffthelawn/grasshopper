@@ -169,8 +169,15 @@ App.dragstart_action = (mode, e) => {
   App.drag_item = App.get_item_by_id(mode, id)
 
   if (!App.drag_active(mode, e)) {
+    App.dragging = false
+    App.drag_started = false
+    App.drag_element = undefined
+    App.drag_items = []
+    App.drag_els = []
     return
   }
+
+  App.drag_started = true
 
   App.drag_items = []
   let urls = []
@@ -227,6 +234,14 @@ App.dragstart_action = (mode, e) => {
     include_all: true,
   })
 
+  App.drag_start_indices = App.drag_items.map((item) => {
+    return App.get_item_element_index({
+      mode,
+      element: item.element,
+      include_all: true,
+    })
+  })
+
   App.drag_els = []
 
   for (let item of App.drag_items) {
@@ -253,7 +268,7 @@ App.dragstart_action = (mode, e) => {
 }
 
 App.dragenter_action = (mode, e) => {
-  if (!App.drag_active(mode, e)) {
+  if (!App.drag_started) {
     return
   }
 
@@ -302,9 +317,11 @@ App.dragenter_action = (mode, e) => {
 App.dragend_action = (mode, e) => {
   App.dragging = false
 
-  if (!App.drag_active(mode, e)) {
+  if (!App.drag_started) {
     return
   }
+
+  App.drag_started = false
 
   if (!App.drag_element) {
     App.drag_element = undefined
@@ -319,13 +336,18 @@ App.dragend_action = (mode, e) => {
     return false
   }
 
-  let drag_end_index = App.get_item_element_index({
-    mode,
-    element: App.drag_items[0].element,
-    include_all: true,
+  let drag_end_indices = App.drag_items.map((item) => {
+    return App.get_item_element_index({
+      mode,
+      element: item.element,
+      include_all: true,
+    })
   })
 
-  if (App.drag_start_index === drag_end_index) {
+  let drag_end_index = drag_end_indices[0]
+  let changed = drag_end_indices.some((idx, i) => idx !== App.drag_start_indices[i])
+
+  if (!changed) {
     e.preventDefault()
     return false
   }

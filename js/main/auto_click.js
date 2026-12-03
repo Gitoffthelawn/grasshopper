@@ -58,7 +58,7 @@ App.auto_click_action = (e) => {
       return
     }
 
-    if (item.unloaded) {
+    if (item && item.unloaded) {
       if (name === `tab_box`) {
         if (check(name, undefined, elem)) {
           return

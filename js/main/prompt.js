@@ -124,7 +124,7 @@ App.set_prompt_suggestions = (suggestions) => {
 
   for (let suggestion of suggestions) {
     let option = DOM.create(`option`)
-    option.innerHTML = suggestion
+    option.textContent = suggestion
     c.append(option)
   }
 }

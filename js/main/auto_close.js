@@ -31,7 +31,7 @@ App.auto_close_action = () => {
   let auto_close_delay = App.get_setting(`auto_close_delay`) * 60 * 60 * 1000
   let to_close = []
 
-  for (let tab of App.get_normal_tabs()) {
+  for (let tab of App.get_items(`tabs`)) {
     if (tab.active) {
       continue
     }

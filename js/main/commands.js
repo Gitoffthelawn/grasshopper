@@ -525,7 +525,7 @@ App.cmd_item = (args = {}) => {
 
     obj.info += `\n${name}: ${cmd.name}`
 
-    obj.middle_action = (e) => {
+    obj[`${what}_action`] = (e) => {
       App.run_command({
         cmd: cmd.cmd,
         item: args.item,
@@ -791,7 +791,13 @@ App.repeat_command = () => {
     return
   }
 
-  App.run_command(App.last_command)
+  let args = {...App.last_command}
+
+  if (!args.item && args.item_id && args.item_mode) {
+    args.item = App.get_item_by_id(args.item_mode, args.item_id)
+  }
+
+  App.run_command(args)
 }
 
 App.check_init_command = async () => {

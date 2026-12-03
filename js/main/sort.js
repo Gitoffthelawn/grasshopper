@@ -77,11 +77,15 @@ App.do_sort_tabs = () => {
       let all = [...pins, ...normal]
       App.tabs_locked = true
 
-      for (let [i, item] of all.entries()) {
-        await App.do_move_tab_index(item.id, i)
+      try {
+        for (let [i, item] of all.entries()) {
+          await App.do_move_tab_index(item.id, i)
+        }
+      }
+      finally {
+        App.tabs_locked = false
       }
 
-      App.tabs_locked = false
       App.hide_all_popups()
 
       if (App.tabs_normal()) {

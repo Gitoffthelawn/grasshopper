@@ -257,7 +257,7 @@ App.tab_box_show = (mode, o_items) => {
 
   let different = true
 
-  if (mode === App.get_tab_box_mode()) {
+  if (mode === App.last_tab_box_mode) {
     if (!App.tab_box_special()) {
       if (o_items.length && (o_items.length === App.tab_box_o_items.length)) {
         different = !o_items.every((item, index) =>
@@ -270,6 +270,8 @@ App.tab_box_show = (mode, o_items) => {
   if (!different) {
     return false
   }
+
+  App.last_tab_box_mode = mode
 
   let items
 
@@ -1031,7 +1033,8 @@ App.fill_tab_box_folders = () => {
     el.append(icon)
     el.append(text)
 
-    DOM.ev(el, `click`, (e) => {
+    DOM.ev(el, `click`, async (e) => {
+      await App.init_bookmarks()
       let folder = App.get_bookmarks_folder_by_id(pick.id)
       App.open_bookmarks_folder(folder)
     })
@@ -1136,7 +1139,7 @@ App.tab_box_auto_mode = (mode) => {
 App.check_tab_box_auto = (mode = App.active_mode) => {
   if (mode === `history`) {
     if (App.get_setting(`tab_box_auto_history`)) {
-      App.change_tab_box_mode(`folders`, false)
+      App.change_tab_box_mode(`history`, false)
     }
   }
   else if (mode === `bookmarks`) {

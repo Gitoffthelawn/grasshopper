@@ -10,18 +10,29 @@
 import {App} from "./utils.js"
 
 let bookmarks_active = false
+let bookmarks_loaded = false
 let bookmark_items = []
 let bookmark_folders = []
 let bookmark_debouncer
 
 App.browser().runtime.onMessage.addListener((request, sender, respond) => {
   if (request.action === `send_bookmarks`) {
-    if (bookmarks_active) {
+    if (bookmarks_loaded) {
       respond({
         items: bookmark_items,
         folders: bookmark_folders,
       })
+      return
     }
+
+    refresh_bookmarks(false).then(() => {
+      respond({
+        items: bookmark_items,
+        folders: bookmark_folders,
+      })
+    })
+
+    return true
   }
 })
 
@@ -76,6 +87,7 @@ async function refresh_bookmarks(send = true) {
 
   bookmark_items = items
   bookmark_folders = folders
+  bookmarks_loaded = true
 
   if (send) {
     send_bookmarks()
@@ -86,12 +98,16 @@ async function refresh_bookmarks(send = true) {
 
 function send_bookmarks(show_mode = false) {
   try {
-    App.browser().runtime.sendMessage({
+    let res = App.browser().runtime.sendMessage({
       action: `refresh_bookmarks`,
       items: bookmark_items,
       folders: bookmark_folders,
       show_mode,
     })
+
+    if (res && res.catch) {
+      res.catch(() => {})
+    }
   }
   catch (err) {
     // Ignore

@@ -747,7 +747,7 @@ App.mouse_middle_action = (e, target_el) => {
     }
 
     if (DOM.parent(target, [`#main_title_right_button`])) {
-      App.main_title_middle_click_left_button(e)
+      App.main_title_middle_click_right_button(e)
       return
     }
 
@@ -884,7 +884,7 @@ App.mouse_middle_action = (e, target_el) => {
   App.run_command({cmd, item, from: `middle_click`, e})
 }
 
-App.click_press_action = (e) => {
+App.click_press_action = async (e) => {
   clearInterval(App.auto_click_timeout)
   let target = e.target
   let mode = App.active_mode
@@ -1008,7 +1008,7 @@ App.click_press_action = (e) => {
   }
 
   if (cmd) {
-    if (App.run_command({cmd, from: `click_press`, item, e})) {
+    if (await App.run_command({cmd, from: `click_press`, item, e})) {
       App.click_press_triggered = true
     }
   }

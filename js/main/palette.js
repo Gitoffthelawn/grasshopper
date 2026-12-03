@@ -350,7 +350,7 @@ App.forget_palette_history = () => {
 }
 
 App.forget_palette_history_item = (value) => {
-  App.palette_history = App.palette_history.palette(x => x !== value)
+  App.palette_history = App.palette_history.filter(x => x !== value)
   App.stor_save_palette_history()
 }
 

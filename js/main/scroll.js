@@ -76,6 +76,11 @@ App.scroll = (mode, direction) => {
   App.stop_ensure_scroll()
   App.scroll_done = true
   let container = DOM.el(`#${mode}_container`)
+
+  if (!container) {
+    return
+  }
+
   let amount = App.get_setting(`scroll_amount`)
 
   if (direction === `up`) {
@@ -88,7 +93,17 @@ App.scroll = (mode, direction) => {
 
 App.get_scroll_waypoints = (mode) => {
   let el = DOM.el(`#${mode}_container`)
+
+  if (!el) {
+    return []
+  }
+
   let height = el.offsetHeight
+
+  if (height <= 0) {
+    return []
+  }
+
   let num_screens = Math.ceil(el.scrollHeight / height)
   let waypoints = []
 

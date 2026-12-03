@@ -9,29 +9,52 @@ App.get_tab_value = async (tab_id, key) => {
   return undefined
 }
 
-App.set_tab_value = async (tab_id, key, value) => {
-  let ext_api = App.browser()
-  let grasshopper = await ext_api.sessions.getTabValue(tab_id, `grasshopper`)
+App.tab_value_queues = {}
 
-  if (!grasshopper) {
-    grasshopper = {}
-  }
+App.queue_tab_value = (tab_id, fn) => {
+  let prev = App.tab_value_queues[tab_id] || Promise.resolve()
 
-  grasshopper[key] = value
-  await ext_api.sessions.setTabValue(tab_id, `grasshopper`, grasshopper)
+  let next = prev.then(fn, fn).finally(() => {
+    if (App.tab_value_queues[tab_id] === next) {
+      delete App.tab_value_queues[tab_id]
+    }
+  })
+
+  App.tab_value_queues[tab_id] = next
+  return next
 }
 
-App.remove_tab_value = async (tab_id, key) => {
-  let ext_api = App.browser()
-  let grasshopper = await ext_api.sessions.getTabValue(tab_id, `grasshopper`)
+App.set_tab_value = (tab_id, key, value) => {
+  return App.queue_tab_value(tab_id, async () => {
+    let ext_api = App.browser()
+    let grasshopper = await ext_api.sessions.getTabValue(tab_id, `grasshopper`)
 
-  if (grasshopper && (grasshopper[key] !== undefined)) {
-    delete grasshopper[key]
+    if (!grasshopper) {
+      grasshopper = {}
+    }
+
+    grasshopper[key] = value
     await ext_api.sessions.setTabValue(tab_id, `grasshopper`, grasshopper)
-  }
+  })
+}
+
+App.remove_tab_value = (tab_id, key) => {
+  return App.queue_tab_value(tab_id, async () => {
+    let ext_api = App.browser()
+    let grasshopper = await ext_api.sessions.getTabValue(tab_id, `grasshopper`)
+
+    if (grasshopper && (grasshopper[key] !== undefined)) {
+      delete grasshopper[key]
+      await ext_api.sessions.setTabValue(tab_id, `grasshopper`, grasshopper)
+    }
+  })
 }
 
 App.load_session = async (item, force = false) => {
+  if (!item) {
+    return
+  }
+
   let created = false
 
   if (!item.element_ready) {
@@ -39,7 +62,7 @@ App.load_session = async (item, force = false) => {
     created = true
   }
 
-  if (item.session_loaded || (item.mode !== `tabs`)) {
+  if ((!force && item.session_loaded) || (item.mode !== `tabs`)) {
     return
   }
 

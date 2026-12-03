@@ -751,7 +751,7 @@ App.background_path = (num) => {
   return App.backgrounds_dir + `background_${num}`
 }
 
-App.pick_background = (e) => {
+App.pick_background = async (e) => {
   let items = []
 
   for (let bg of App.themes) {
@@ -765,7 +765,7 @@ App.pick_background = (e) => {
     })
   }
 
-  let stored = App.get_stored_background()
+  let stored = await App.get_stored_background()
 
   if (stored) {
     items.push({

@@ -336,6 +336,10 @@ App.get_grouped_tabs_items = (pins, normal, unloaded) => {
       continue
     }
 
+    if (!unloaded && it.unloaded) {
+      continue
+    }
+
     items.push(it)
   }
 
@@ -528,8 +532,14 @@ App.get_domain_tabs_items = (pins, normal, unloaded) => {
 }
 
 App.get_domain_other_tabs_items = (pins, normal, unloaded) => {
+  let active = App.get_active_items({mode: `tabs`, item: App.close_tabs_item})
+
+  if (!active.length) {
+    return []
+  }
+
   let items = App.get_domain_tabs_items(pins, normal, unloaded)
-  return items.filter(x => x.id !== App.close_tabs_item.id)
+  return items.filter(x => x.id !== active[0].id)
 }
 
 App.close_other_tabs = (pins, normal, unloaded) => {
@@ -751,7 +761,7 @@ App.close_tabs_next = (reverse = false) => {
 
   for (let type of types) {
     if (waypoint) {
-      App.close_tabs_popup(type)
+      App.close_tabs_popup(type, App.close_tabs_item)
       return
     }
 
@@ -760,17 +770,23 @@ App.close_tabs_next = (reverse = false) => {
     }
   }
 
-  App.close_tabs_popup(types[0])
+  App.close_tabs_popup(types[0], App.close_tabs_item)
 }
 
 App.close_first_tab = () => {
   let first = App.get_items(`tabs`)[0]
-  App.close_tabs({item: first})
+
+  if (first) {
+    App.close_tabs({item: first, multiple: false})
+  }
 }
 
 App.close_last_tab = () => {
   let last = App.get_items(`tabs`).at(-1)
-  App.close_tabs({item: last})
+
+  if (last) {
+    App.close_tabs({item: last, multiple: false})
+  }
 }
 
 App.check_clear_on_close = () => {

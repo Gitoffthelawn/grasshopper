@@ -9,7 +9,16 @@ App.process_info_list = (mode, info_list) => {
   if (mode === `bookmarks`) {
     if (App.bookmark_folders_enabled()) {
       if (App.get_setting(`bookmark_folders_above`)) {
-        info_list.sort((a, b) => a.type === `folder` ? -1 : b.type === `folder`)
+        info_list.sort((a, b) => {
+          let af = App.is_folder(a)
+          let bf = App.is_folder(b)
+
+          if (af !== bf) {
+            return af ? -1 : 1
+          }
+
+          return 0
+        })
       }
     }
   }
@@ -72,15 +81,43 @@ App.process_info = (args = {}) => {
   let special = false
 
   if (args.o_item) {
-    if (!args.url) {
-      args.info = {...args.o_item.original_data, ...args.info}
+    if (args.info === args.o_item) {
+      let info = {...args.o_item.original_data}
+
+      if (args.o_item.group !== undefined) {
+        info.groupId = args.o_item.group
+      }
+
+      if (args.o_item.group_name !== undefined) {
+        info.group_name = args.o_item.group_name
+      }
+
+      if (args.o_item.boosted !== undefined) {
+        info.boosted = args.o_item.boosted
+      }
+
+      if (args.o_item.container_name !== undefined) {
+        info.container_name = args.o_item.container_name
+      }
+
+      if (args.o_item.container_color !== undefined) {
+        info.container_color = args.o_item.container_color
+      }
+
+      args.info = info
+    }
+    else if (!args.url) {
+      let info = {...args.o_item.original_data, ...args.info}
+      delete info.original_data
+      args.info = info
     }
 
     args.o_item.original_data = args.info
   }
   else if (args.mode === `bookmarks`) {
-    if (args.info.type === `folder`) {
+    if (App.is_folder(args.info)) {
       args.info = {...args.info}
+      args.info.type = `folder`
       args.info.url = `${App.bookmarks_folder_url}/${args.info.id}`
       args.info.favIconUrl = `img/folder.jpg`
       args.info.title = `Folder: ${args.info.title}`

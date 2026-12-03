@@ -64,10 +64,10 @@ App.custom_save = async (id, what, value) => {
   }
 
   if (value) {
-    App.set_tab_value(id, what, value)
+    await App.set_tab_value(id, what, value)
   }
   else {
-    App.remove_tab_value(id, what)
+    await App.remove_tab_value(id, what)
   }
 
   try {
@@ -464,7 +464,7 @@ App.edit_to_string = (what, item, kind = `custom`) => {
   let props = App.edit_props[what]
 
   if (props.type === `string`) {
-    item[`${kind}_${what}`]
+    return item[`${kind}_${what}`] || ``
   }
   else if (props.type === `list`) {
     let list = item[`${kind}_${what}`]
@@ -524,7 +524,7 @@ App.show_edits_info = (item) => {
         value = value.join(`, `)
       }
 
-      value = App.no_linebreaks(value).substring(0, 50).trim()
+      value = App.no_linebreaks(String(value)).substring(0, 50).trim()
       infos.push(`${name}: ${value}`)
     }
   }

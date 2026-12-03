@@ -101,7 +101,7 @@ App.show_ai = (who, title) => {
     fluid: true,
     placeholder: App.ai_config[`${who}_placeholder`],
     on_enter: (text) => {
-      ask(text)
+      send(text)
     },
     enter_action: true,
     after_show: () => {
@@ -204,6 +204,11 @@ App.ai_ask_cael = async (text, mode = `chat`) => {
       return
     }
 
+    if (res === undefined) {
+      App.alert(`Communication Breakdown`)
+      return
+    }
+
     res = res.trim()
 
     if ([`cmd`, `ask`].includes(mode)) {
@@ -251,13 +256,14 @@ App.ai_ask_cael = async (text, mode = `chat`) => {
 
       if (cmds.length === 0) {
         App.alert(`Nothing happened`)
+        return
       }
 
       App.close_textarea()
 
       for (let cmd of cmds) {
         App.log(`AI: Running command: ${cmd.cmd}`)
-        App.run_command({cmd: cmd.cmd, from: `ai`})
+        await App.run_command({cmd: cmd.cmd, from: `ai`})
       }
     }
     else {
@@ -308,7 +314,7 @@ App.ask_ai = async (system, prompt) => {
 
     if (!response.ok) {
       let err = data.error?.message || JSON.stringify(data)
-      throw new Error(`AI API Error (${App.ai_source}): ${err}`)
+      throw new Error(`AI API Error (OpenRouter): ${err}`)
     }
 
     let res = data.choices[0].message.content

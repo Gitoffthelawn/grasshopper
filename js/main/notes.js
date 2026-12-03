@@ -107,7 +107,7 @@ App.set_notes = (item, notes) => {
 }
 
 App.apply_notes = (item, notes) => {
-  let items = App.get_active_items(item)
+  let items = App.get_active_items({mode: item ? item.mode : App.active_mode, item})
 
   for (let it of items) {
     App.set_notes(it, notes)
@@ -132,39 +132,37 @@ App.apply_global_notes = (notes) => {
 }
 
 App.add_note = (type, item, note = ``) => {
+  function combine(current, note) {
+    if (type.startsWith(`append`)) {
+      return current ? `${current}\n${note}` : note
+    }
+
+    if (type.startsWith(`prepend`)) {
+      return current ? `${note}\n${current}` : note
+    }
+
+    return current
+  }
+
   function action(note) {
     if (!note) {
       return
     }
 
-    let items = App.get_active_items(item)
+    if (type.includes(`global`)) {
+      let new_notes = combine(App.notes, note)
+      App.set_global_notes(new_notes)
+      App.footer_message(`Note added`)
+      App.action_sound()
+      return
+    }
+
+    let items = App.get_active_items({mode: item ? item.mode : App.active_mode, item})
 
     for (let it of items) {
-      let current
-
-      if (type.includes(`global`)) {
-        current = App.notes
-      }
-      else {
-        current = App.get_notes(it)
-      }
-
-      let new_notes
-
-      if (type.startsWith(`append`)) {
-        new_notes = current ? `${current}\n${note}` : note
-      }
-      else if (type.startsWith(`prepend`)) {
-        new_notes = current ? `${note}\n${current}` : note
-      }
-
-      if (type.includes(`global`)) {
-        App.set_global_notes(new_notes)
-      }
-      else {
-        App.set_notes(it, new_notes)
-      }
-
+      let current = App.get_notes(it)
+      let new_notes = combine(current, note)
+      App.set_notes(it, new_notes)
       App.footer_message(`Note added`)
       App.action_sound()
     }

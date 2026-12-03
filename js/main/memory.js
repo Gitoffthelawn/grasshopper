@@ -13,6 +13,22 @@ App.setup_memory = () => {
 }
 
 App.mem_last_command = () => {
-  App.memory.last_command = App.clone(App.last_command)
+  let last = App.last_command
+
+  if (!last) {
+    return
+  }
+
+  let obj = {
+    cmd: last.cmd,
+    from: last.from,
+  }
+
+  if (last.item) {
+    obj.item_id = last.item.id
+    obj.item_mode = last.item.mode
+  }
+
+  App.memory.last_command = obj
   App.save_memory()
 }

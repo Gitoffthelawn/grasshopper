@@ -19,6 +19,11 @@ App.print = (msg) => {
   console.info(msg)
 }
 
+App.error = (msg) => {
+  // eslint-disable-next-line no-console
+  console.error(msg)
+}
+
 App.debouncer = (func, delay) => {
   if (typeof func !== `function`) {
     App.error(`Invalid debouncer function`)

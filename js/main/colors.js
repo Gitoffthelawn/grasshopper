@@ -780,6 +780,11 @@ App.filter_color = (args = {}) => {
   }
   else {
     let color = App.get_color_by_id(args.id)
+
+    if (!color) {
+      return
+    }
+
     value = color.id
     text = color.name
   }
@@ -812,10 +817,8 @@ App.is_color_group = (item) => {
   let color = App.get_color(item)
   let obj = App.get_color_by_id(color)
 
-  if (color) {
-    if (obj.group) {
-      return true
-    }
+  if (obj && obj.group) {
+    return true
   }
 
   return false

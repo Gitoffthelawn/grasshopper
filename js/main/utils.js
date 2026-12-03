@@ -156,13 +156,18 @@ App.is_local = (s) => {
 
 App.get_extension = (s) => {
   if (App.is_url(s)) {
-    let u = new URL(s)
-    let url = u.origin + u.pathname
-    let url_2 = url.split(`//`).slice(1).join(`//`)
-    let matches = url_2.match(/\/.*\.(\w+)(?=$|[#?])/)
+    try {
+      let u = new URL(s)
+      let url = u.origin + u.pathname
+      let url_2 = url.split(`//`).slice(1).join(`//`)
+      let matches = url_2.match(/\/.*\.(\w+)(?=$|[#?])/)
 
-    if (matches) {
-      return matches[1]
+      if (matches) {
+        return matches[1]
+      }
+    }
+    catch (err) {
+      return ``
     }
   }
   else {

@@ -69,6 +69,7 @@ App.bookmarks_action = (args = {}) => {
 }
 
 App.get_bookmarks_folder = async (item) => {
+  await App.init_bookmarks()
   let title
 
   if (item) {
@@ -425,11 +426,20 @@ App.request_bookmarks = () => {
 }
 
 App.make_bookmarks_folder = async (title, parent = ``) => {
+  let folder
+
   if (parent) {
-    return await App.browser().bookmarks.create({title, parentId: parent.id})
+    folder = await App.browser().bookmarks.create({title, parentId: parent.id})
+  }
+  else {
+    folder = await App.browser().bookmarks.create({title})
   }
 
-  return await App.browser().bookmarks.create({title})
+  if (folder && !App.bookmark_folders_cache.some(f => f.id === folder.id)) {
+    App.bookmark_folders_cache.push(folder)
+  }
+
+  return folder
 }
 
 App.create_bookmarks_folder = (callback) => {
@@ -550,7 +560,10 @@ App.check_bookmark_rules = (item) => {
 
     if (what === `url`) {
       value = url
-      rvalue = App.fix_url(rvalue)
+
+      if (mstr === `starts_with`) {
+        rvalue = App.fix_url(rvalue)
+      }
     }
     else if (what === `title`) {
       value = title
@@ -837,7 +850,7 @@ App.toggle_bookmark_folders = () => {
 }
 
 App.is_folder = (item) => {
-  return !!item.children
+  return Boolean(item.children || (item.type === `folder`))
 }
 
 App.on_refresh_bookmarks = (message) => {
