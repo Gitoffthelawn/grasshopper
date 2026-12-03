@@ -16,5 +16,5 @@ This way I keep it orderly, and I know where everything is.
 
 Mainly by pointing to specific files and discussing what I should do.
 
-In December 2026 a general audit and automatic fixes were made using Gemini Neon High.
+In December 2026 a general audit and automatic fixeswere made using Gemini Neon High.
 The changes done were very clean.
