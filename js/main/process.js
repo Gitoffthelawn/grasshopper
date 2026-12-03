@@ -81,34 +81,15 @@ App.process_info = (args = {}) => {
   let special = false
 
   if (args.o_item) {
-    if (args.info === args.o_item) {
-      let info = {...args.o_item.original_data}
+    if (!args.url) {
+      let info = {...args.o_item.original_data, ...args.info}
+      delete info.original_data
+      delete info.element
 
-      if (args.o_item.group !== undefined) {
+      if ((args.info === args.o_item) && (args.o_item.group !== undefined)) {
         info.groupId = args.o_item.group
       }
 
-      if (args.o_item.group_name !== undefined) {
-        info.group_name = args.o_item.group_name
-      }
-
-      if (args.o_item.boosted !== undefined) {
-        info.boosted = args.o_item.boosted
-      }
-
-      if (args.o_item.container_name !== undefined) {
-        info.container_name = args.o_item.container_name
-      }
-
-      if (args.o_item.container_color !== undefined) {
-        info.container_color = args.o_item.container_color
-      }
-
-      args.info = info
-    }
-    else if (!args.url) {
-      let info = {...args.o_item.original_data, ...args.info}
-      delete info.original_data
       args.info = info
     }
 
