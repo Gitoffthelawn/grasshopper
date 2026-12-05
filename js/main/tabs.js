@@ -257,16 +257,11 @@ App.refresh_tab = async (args = {}) => {
     App.def_args(def_args, args)
 
     if (!args.info) {
-      try {
-        args.info = await App.get_tab_info(args.id)
-      }
-      catch (err) {
-        App.check_pinline()
-        return
-      }
+      args.info = await App.get_tab_info(args.id)
     }
 
     if (!args.info) {
+      App.check_pinline()
       return
     }
 
@@ -981,10 +976,14 @@ App.move_tabs_to_new_window = async (item) => {
   }
   else {
     let info = await App.browser().windows.create({focused: false})
+    let blank = info.tabs ? info.tabs[0] : undefined
+    await App.sleep(250)
+    await App.move_tabs_to_window(item, info.id)
 
-    setTimeout(() => {
-      App.move_tabs_to_window(item, info.id)
-    }, 250)
+    // Remove the empty tab the new window was created with
+    if (blank) {
+      await App.close_tab_or_tabs(blank.id)
+    }
   }
 }
 
@@ -1007,7 +1006,7 @@ App.get_active_tab_item = () => {
 }
 
 App.focus_current_tab = async (scroll = `nearest`) => {
-  let item = await App.get_active_tab_item()
+  let item = App.get_active_tab_item()
 
   if (item) {
     App.select_item({item, scroll})
@@ -1295,6 +1294,8 @@ App.copy_tabs = (item) => {
 }
 
 App.paste_tabs = async (item) => {
+  App.copied_tabs = App.copied_tabs.filter(x => !x.removed)
+
   if (!App.copied_tabs.length) {
     return
   }
@@ -1506,7 +1507,13 @@ App.get_tab_snapshot = (only_active = false) => {
   let items
 
   if (only_active) {
-    items = [App.get_active_tab_item()]
+    let active = App.get_active_tab_item()
+
+    if (!active) {
+      return {}
+    }
+
+    items = [active]
   }
   else {
     items = App.get_items(`tabs`)
@@ -1958,10 +1965,6 @@ App.focus_global_tab = async (item) => {
 App.updated_tabs = () => {
   let tabs = App.get_all_tabs()
   return [...tabs].sort((a, b) => b.last_title - a.last_title)
-}
-
-App.get_unread_tabs = () => {
-  return App.get_items(`tabs`).filter(x => x.unread)
 }
 
 App.get_tabs_by_title = (text) => {

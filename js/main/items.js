@@ -120,6 +120,10 @@ App.select_to_edge = (item, dir) => {
     item = App.get_selected(App.active_mode)
   }
 
+  if (!item) {
+    return
+  }
+
   let mode = item.mode
   App.select_item({item, scroll: `nearest`})
   let items = App.get_items(mode).slice(0)
@@ -164,6 +168,26 @@ App.get_other_item = (args = {}, reverse = false) => {
   App.def_args(def_args, args)
   let waypoint = false
 
+  function valid(item) {
+    if (args.no_header && item.header) {
+      return false
+    }
+
+    if (args.only_visible && !item.visible) {
+      return false
+    }
+
+    if (args.no_selected && item.selected) {
+      return false
+    }
+
+    if (args.no_unloaded && item.unloaded) {
+      return false
+    }
+
+    return true
+  }
+
   if (!App.get_selected(args.mode)) {
     waypoint = true
   }
@@ -179,31 +203,7 @@ App.get_other_item = (args = {}, reverse = false) => {
   }
 
   for (let item of items) {
-    if (waypoint) {
-      if (args.no_header) {
-        if (item.header) {
-          continue
-        }
-      }
-
-      if (args.only_visible) {
-        if (!item.visible) {
-          continue
-        }
-      }
-
-      if (args.no_selected) {
-        if (item.selected) {
-          continue
-        }
-      }
-
-      if (args.no_unloaded) {
-        if (item.unloaded) {
-          continue
-        }
-      }
-
+    if (waypoint && valid(item)) {
       return item
     }
 
@@ -214,7 +214,7 @@ App.get_other_item = (args = {}, reverse = false) => {
 
   if (args.wrap) {
     for (let item of items) {
-      if (item.visible) {
+      if (valid(item)) {
         return item
       }
     }
@@ -279,7 +279,7 @@ App.select_first_item = (mode, by_active = false, scroll = `center`) => {
 
   for (let item of App.get_items(mode)) {
     if (item.visible) {
-      App.select_item({item})
+      App.select_item({item, scroll})
       return
     }
   }
@@ -333,7 +333,7 @@ App.clear_items = (mode) => {
   let c = DOM.el(`#${mode}_container`)
 
   if (c) {
-    DOM.el(`#${mode}_container`).innerHTML = ``
+    c.innerHTML = ``
   }
 
   if (mode === `tabs`) {
@@ -529,6 +529,12 @@ App.set_item_text = (item) => {
     text_el.textContent = text
   }
 
+  // Hide lines that are not used, they might contain old text
+  for (let el of DOM.els(`.item_text_line`, item.element).slice(lines.length)) {
+    el.textContent = ``
+    DOM.hide(el)
+  }
+
   item.tooltips_title = title
   item.tooltips_url = url
   item.has_tooltips = false
@@ -629,9 +635,6 @@ App.get_visible = (mode) => {
 }
 
 App.update_item = (args = {}) => {
-  let def_args = {}
-  App.def_args(def_args, args)
-
   for (let item of App.get_items(args.mode)) {
     if (item.id === args.id) {
       App.process_info({mode: args.mode, info: args.info, o_item: item, url: args.url})
@@ -676,6 +679,11 @@ App.move_item = (mode, from_index, to_index) => {
   }
 
   let item = App.get_items(mode).splice(from_index, 1)[0]
+
+  if (!item) {
+    return
+  }
+
   App.get_items(mode).splice(to_index, 0, item)
   App.move_item_element(mode, item.element, to_index)
   App.update_tab_box()
@@ -697,6 +705,9 @@ App.move_item_element = (mode, el, to_index) => {
   else if (from_index < to_index) {
     if (target) {
       target.insertAdjacentElement(`afterend`, el)
+    }
+    else {
+      container.append(el)
     }
   }
   else if (target) {
@@ -995,10 +1006,15 @@ App.open_items = (item, shift, multiple = true) => {
   }
   else {
     items = items.filter(x => !x.special)
+
+    if (!items.length) {
+      return
+    }
+
     let force = App.check_warn(`warn_on_open`, items)
 
     App.show_confirm({
-      message: `Open items ${items.length}?`,
+      message: `Open items? (${items.length})`,
       confirm_action: () => {
         for (let item of items) {
           App.open_tab(item)
@@ -1461,11 +1477,6 @@ App.blink_item = (item) => {
   let step = 0.05
   let delay = 22
 
-  if (!delay || (delay < 1)) {
-    App.error(`Blink delay is invalid`)
-    return
-  }
-
   let interval = setInterval(() => {
     item.element.style.opacity = opacity
 
@@ -1578,7 +1589,10 @@ App.set_item_tooltips = (item, force = false) => {
 
   if (App.get_setting(`icon_pick`)) {
     let icon_container = DOM.el(`.item_icon_container`, item.element)
-    icon_container.title = `Click: Select Item\nRight Click: Single Select Item`
+
+    if (icon_container) {
+      icon_container.title = `Click: Select Item\nRight Click: Single Select Item`
+    }
   }
 
   let close_btn = DOM.el(`.close_button`, item.element)
