@@ -180,7 +180,12 @@ App.bookmark_items = async (args = {}) => {
           continue
         }
 
-        await App.browser().bookmarks.create({parentId: folder.id, title, url: item.url})
+        try {
+          await App.browser().bookmarks.create({parentId: folder.id, title, url: item.url})
+        }
+        catch (err) {
+          App.error(err)
+        }
       }
 
       let feedback = App.get_setting(`show_feedback`)
@@ -203,6 +208,10 @@ App.bookmark_active = async () => {
   }
 
   let tab = await App.get_active_tab()
+
+  if (!tab) {
+    return
+  }
 
   let item = {
     title: tab.title,
@@ -237,20 +246,11 @@ App.filter_bookmark_nodes = (query, nodes, max) => {
   query = query.toLowerCase()
 
   for (let node of nodes) {
-    let match = false
+    let title = (node.title || ``).toLowerCase()
+    let url = (node.url || ``).toLowerCase()
 
-    if (!match && node.title) {
-      if (node.title.toLowerCase().includes(query)) {
-        items.push(node)
-        match = true
-      }
-    }
-
-    if (!match && node.url) {
-      if (node.url.toLowerCase().includes(query)) {
-        items.push(node)
-        match = true
-      }
+    if (title.includes(query) || url.includes(query)) {
+      items.push(node)
     }
 
     if (items.length >= max) {
@@ -282,7 +282,6 @@ App.get_bookmark_items = async (args = {}) => {
 
     if (args.deep) {
       items = App.get_bookmark_subitems(args.folder.id, items)
-      clean = false
     }
     else {
       items = children
@@ -416,13 +415,9 @@ App.search_bookmarks_folder = async (callback) => {
     placeholder: `Search Folder`,
     on_submit: async (title) => {
       let folders = await App.get_bookmark_folders(title)
-      App.do_select_bookmarks_folder({folders, callback, include_all: true})
+      App.do_select_bookmarks_folder({folders, callback, include_all: !callback})
     },
   })
-}
-
-App.request_bookmarks = () => {
-  App.browser().runtime.sendMessage({action: `refresh_bookmarks`})
 }
 
 App.make_bookmarks_folder = async (title, parent = ``) => {
@@ -498,7 +493,15 @@ App.init_bookmarks = async () => {
     return
   }
 
-  let data = await App.browser().runtime.sendMessage({action: `send_bookmarks`})
+  let data
+
+  try {
+    data = await App.browser().runtime.sendMessage({action: `send_bookmarks`})
+  }
+  catch (err) {
+    App.error(err)
+    return
+  }
 
   if (data && data.items) {
     App.bookmarks_received = true
@@ -551,6 +554,11 @@ App.check_bookmark_rules = (item) => {
 
   function check(rule) {
     let mode = rule.mode
+
+    if (!mode || !rule.value) {
+      return false
+    }
+
     let split = mode.split(`_`)
     let mstr = split.slice(0, -1).join(`_`)
     let rvalue = rule.value.toLowerCase()
@@ -567,6 +575,10 @@ App.check_bookmark_rules = (item) => {
     }
     else if (what === `title`) {
       value = title
+    }
+
+    if (value === undefined) {
+      return false
     }
 
     value = value.toLowerCase()
@@ -588,7 +600,7 @@ App.check_bookmark_rules = (item) => {
     }
     else if (mstr === `regex`) {
       try {
-        let regex = new RegExp(rvalue)
+        let regex = new RegExp(rule.value, `i`)
         match = regex.test(value)
       }
       catch (error) {
@@ -858,6 +870,10 @@ App.on_refresh_bookmarks = (message) => {
   App.bookmarks_received = true
   App.bookmark_items_cache = message.items
   App.bookmark_folders_cache = message.folders
+
+  if (App.bookmarks_folder) {
+    App.bookmarks_folder = App.get_bookmarks_folder_by_id(App.bookmarks_folder.id)
+  }
 
   if (App.active_mode === `bookmarks`) {
     if (App.bookmarks_folder) {

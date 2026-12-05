@@ -45,7 +45,12 @@ App.reopen_tab = async () => {
   let closed = await App.get_closed()
 
   if (closed && closed.length) {
-    App.browser().sessions.restore(closed[0].sessionId)
+    try {
+      await App.browser().sessions.restore(closed[0].sessionId)
+    }
+    catch (err) {
+      App.error(err)
+    }
   }
 }
 
@@ -56,7 +61,7 @@ App.forget_closed = () => {
     message: `Forget closed tabs? (${items.length})`,
     confirm_action: async () => {
       for (let item of items) {
-        await App.browser().sessions.forgetClosedTab(item.window_id, item.session_id)
+        await App.forget_closed_tab(item)
       }
 
       App.after_forget()
@@ -71,13 +76,23 @@ App.forget_closed_item = (item) => {
     message: `Forget closed tabs? (${active.length})`,
     confirm_action: async () => {
       for (let item of active) {
-        await App.browser().sessions.forgetClosedTab(item.window_id, item.session_id)
+        await App.forget_closed_tab(item)
       }
 
       App.after_forget()
     },
     force: active.length <= 1,
   })
+}
+
+// One failure (like an already forgotten tab) shouldn't stop the rest
+App.forget_closed_tab = async (item) => {
+  try {
+    await App.browser().sessions.forgetClosedTab(item.window_id, item.session_id)
+  }
+  catch (err) {
+    App.error(err)
+  }
 }
 
 App.after_forget = () => {

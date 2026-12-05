@@ -30,5 +30,9 @@ App.global_action = (args = {}) => {
     App.on_action(`global`)
   }
 
-  App.focus_global_tab(args.item)
+  App.focus_global_tab(args.item).catch((err) => {
+    // The tab might have been closed
+    App.error(err)
+    App.remove_closed_tab_global(args.item.id)
+  })
 }

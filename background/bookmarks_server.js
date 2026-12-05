@@ -42,7 +42,7 @@ App.browser().runtime.onMessage.addListener((request, sender, respond) => {
 })
 
 App.browser().permissions.onAdded.addListener(async (obj) => {
-  if (obj.permissions.includes(`bookmarks`)) {
+  if (obj.permissions && obj.permissions.includes(`bookmarks`)) {
     App.print(`BG: Bookmarks permission granted`)
 
     if (!bookmarks_active) {

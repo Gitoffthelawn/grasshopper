@@ -66,9 +66,7 @@ App.get_history = async (query = ``, deep = false, by_what = `all`) => {
     return []
   }
 
-  results.sort((a, b) => {
-    return a.lastVisitTime > b.lastVisitTime ? -1 : 1
-  })
+  results.sort((a, b) => (b.lastVisitTime || 0) - (a.lastVisitTime || 0))
 
   App.last_history_query = query
   return results
