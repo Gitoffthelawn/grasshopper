@@ -11,8 +11,6 @@ App.close_tabs = (args = {}) => {
   }
 
   App.def_args(def_args, args)
-  let items = []
-  let active = false
 
   if (!args.selection.length) {
     args.selection = App.get_active_items({
@@ -22,13 +20,8 @@ App.close_tabs = (args = {}) => {
     })
   }
 
-  for (let it of args.selection) {
-    if (it.active) {
-      active = true
-    }
-
-    items.push(it)
-  }
+  let items = args.selection.slice(0)
+  let active = items.some(x => x.active)
 
   if (!items.length) {
     return
@@ -150,9 +143,7 @@ App.close_tab_or_tabs = async (id_or_ids) => {
 }
 
 App.close_tabs_method = (items, force = false) => {
-  let ids = items.map(x => x.id)
-
-  if (!ids.length) {
+  if (!items.length) {
     return
   }
 
@@ -514,6 +505,10 @@ App.get_domain_tabs_items = (pins, normal, unloaded) => {
     return []
   }
 
+  if (!active[0].hostname) {
+    return []
+  }
+
   let items = App.get_domain_tabs(active[0])
 
   if (!pins) {
@@ -539,7 +534,7 @@ App.get_domain_other_tabs_items = (pins, normal, unloaded) => {
   }
 
   let items = App.get_domain_tabs_items(pins, normal, unloaded)
-  return items.filter(x => x.id !== active[0].id)
+  return items.filter(x => !active.includes(x))
 }
 
 App.close_other_tabs = (pins, normal, unloaded) => {
@@ -573,12 +568,6 @@ App.close_domain_other_tabs = (pins, normal, unloaded) => {
 }
 
 App.get_clusters_tabs_items = (pins, normal, unloaded) => {
-  let active = App.get_active_items({mode: `tabs`, item: App.close_tabs_item})
-
-  if (!active.length) {
-    return []
-  }
-
   let items = App.get_tab_clusters()
 
   if (!pins) {
@@ -607,12 +596,6 @@ App.close_clusters_tabs = (pins, normal, unloaded) => {
 }
 
 App.get_clusters_trim_tabs_items = (pins, normal, unloaded) => {
-  let active = App.get_active_items({mode: `tabs`, item: App.close_tabs_item})
-
-  if (!active.length) {
-    return []
-  }
-
   let items = App.get_tab_clusters(true)
 
   if (!pins) {
@@ -688,7 +671,7 @@ App.get_empty_tabs_items = (pins, normal, unloaded) => {
   let items = []
 
   for (let it of App.get_items(`tabs`)) {
-    if (!App.is_new_tab(it.url)) {
+    if (!App.is_empty_tab(it)) {
       continue
     }
 

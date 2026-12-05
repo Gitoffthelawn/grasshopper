@@ -46,47 +46,43 @@ App.show_close_button_menu = (item, e) => {
   return true
 }
 
-App.close_button_click = (item, e) => {
-  let cmd = App.get_setting(`click_close_button`)
+App.close_button_command = (what, item, e) => {
+  let cmd = App.get_setting(`${what}_close_button`)
   App.run_command({cmd, item, from: `close_button`, e})
+}
+
+App.close_button_click = (item, e) => {
+  App.close_button_command(`click`, item, e)
 }
 
 App.close_button_double_click = (item, e) => {
-  let cmd = App.get_setting(`double_click_close_button`)
-  App.run_command({cmd, item, from: `close_button`, e})
+  App.close_button_command(`double_click`, item, e)
 }
 
 App.close_button_middle_click = (item, e) => {
-  let cmd = App.get_setting(`middle_click_close_button`)
-  App.run_command({cmd, item, from: `close_button`, e})
+  App.close_button_command(`middle_click`, item, e)
 }
 
 App.close_button_ctrl_click = (item, e) => {
-  let cmd = App.get_setting(`ctrl_click_close_button`)
-  App.run_command({cmd, item, from: `close_button`, e})
+  App.close_button_command(`ctrl_click`, item, e)
 }
 
 App.close_button_shift_click = (item, e) => {
-  let cmd = App.get_setting(`shift_click_close_button`)
-  App.run_command({cmd, item, from: `close_button`, e})
+  App.close_button_command(`shift_click`, item, e)
 }
 
 App.close_button_ctrl_shift_click = (item, e) => {
-  let cmd = App.get_setting(`ctrl_shift_click_close_button`)
-  App.run_command({cmd, item, from: `close_button`, e})
+  App.close_button_command(`ctrl_shift_click`, item, e)
 }
 
 App.close_button_ctrl_middle_click = (item, e) => {
-  let cmd = App.get_setting(`ctrl_middle_click_close_button`)
-  App.run_command({cmd, item, from: `close_button`, e})
+  App.close_button_command(`ctrl_middle_click`, item, e)
 }
 
 App.close_button_shift_middle_click = (item, e) => {
-  let cmd = App.get_setting(`shift_middle_click_close_button`)
-  App.run_command({cmd, item, from: `close_button`, e})
+  App.close_button_command(`shift_middle_click`, item, e)
 }
 
 App.close_button_ctrl_shift_middle_click = (item, e) => {
-  let cmd = App.get_setting(`ctrl_shift_middle_click_close_button`)
-  App.run_command({cmd, item, from: `close_button`, e})
+  App.close_button_command(`ctrl_shift_middle_click`, item, e)
 }

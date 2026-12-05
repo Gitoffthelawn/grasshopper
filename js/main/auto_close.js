@@ -22,21 +22,43 @@ App.start_auto_close_timeout = () => {
   }, App.auto_close_delay)
 }
 
-App.auto_close_action = () => {
+App.auto_close_action = async () => {
   if (!App.get_setting(`auto_close_enabled`)) {
     return
   }
 
   let now = App.now()
-  let auto_close_delay = App.get_setting(`auto_close_delay`) * 60 * 60 * 1000
+  let auto_close_delay = App.get_setting(`auto_close_delay`) * App.HOUR
   let to_close = []
+
+  // The cached last_access is not updated when a tab stops being active
+  // So get fresh values, else a tab could get closed right after leaving it
+  let accessed = {}
+
+  try {
+    let tabs = await App.browser().tabs.query({windowId: App.window_id})
+
+    for (let tab of tabs) {
+      accessed[tab.id] = tab.lastAccessed
+    }
+  }
+  catch (err) {
+    App.error(err)
+    return
+  }
 
   for (let tab of App.get_items(`tabs`)) {
     if (tab.active) {
       continue
     }
 
-    if ((now - tab.last_access) >= auto_close_delay) {
+    let last_access = accessed[tab.id]
+
+    if (last_access === undefined) {
+      continue
+    }
+
+    if ((now - last_access) >= auto_close_delay) {
       if (tab.pinned && !App.get_setting(`auto_close_pinned`)) {
         continue
       }
