@@ -59,12 +59,6 @@ App.show_main_menu = (mode) => {
   items.push(App.cmd_item({cmd: `toggle_tab_sort`, middle: `sort_tabs`, short: true}))
   items.push(App.cmd_item({cmd: `lock_screen`, middle: `settings_category_lock`, short: true}))
   items.push(App.cmd_item({cmd: `show_palette`, middle: `repeat_command`, short: true}))
-
-  // App.sep(items)
-  // items.push({text: `💉 Booster`, direct_action: () => {
-  //   App.booster_shot()
-  // }, info: `Enable scripts to improve the experience`})
-
   App.sep(items)
   items.push(App.cmd_item({cmd: `focus_window_menu`, middle: `show_windows_menu`, short: true}))
 

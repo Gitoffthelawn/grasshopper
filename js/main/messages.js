@@ -27,8 +27,5 @@ App.setup_messages = () => {
     else if (message.action === `refresh_bookmarks`) {
       App.on_refresh_bookmarks(message)
     }
-    else if (message.action === `fullscreen_change`) {
-      App.fix_scroll()
-    }
   })
 }

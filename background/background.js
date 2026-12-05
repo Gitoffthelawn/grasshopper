@@ -217,27 +217,3 @@ App.browser().contextMenus.onClicked.addListener((info, tab) => {
     App.close_sidebar(tab)
   }
 })
-
-App.browser().runtime.onMessage.addListener((request, sender, send_response) => {
-  if (request.action === `boost_tab`) {
-    let scripting = App.browser().scripting
-
-    if (!scripting) {
-      return
-    }
-
-    try {
-      let res = scripting.executeScript({
-        target: {tabId: request.tab_id},
-        files: [`js/content.js`],
-      })
-
-      if (res && res.catch) {
-        res.catch(() => {})
-      }
-    }
-    catch (err) {
-      // Ignore
-    }
-  }
-})

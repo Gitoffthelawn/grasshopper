@@ -290,17 +290,6 @@ App.refresh_tab = async (args = {}) => {
       App.select_item({item, scroll: `nearest_smooth`})
     }
 
-    if (!item.boosted) {
-      try {
-        await App.boost_tab(item)
-        item.boosted = true
-        App.update_item({mode: `tabs`, id: item.id, info: item})
-      }
-      catch (err) {
-        App.error(err)
-      }
-    }
-
     return item
   }
   finally {
@@ -1908,10 +1897,6 @@ App.visit_tabs = async (item) => {
 
 App.update_tab = async (id, obj) => {
   await App.browser().tabs.update(id, obj)
-}
-
-App.boost_tab = async (item) => {
-  await App.browser().runtime.sendMessage({action: `boost_tab`, tab_id: item.id})
 }
 
 App.wait_for_tab_load = (tab_id, timeout = 10000) => {

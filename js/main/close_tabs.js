@@ -49,8 +49,9 @@ App.close_tabs = (args = {}) => {
     confirm_action: async () => {
       App.close_tabs_date = App.now()
 
-      if (smart_switch) {
-        if (active) {
+      // A failed switch must not prevent the tabs from closing
+      if (smart_switch && active) {
+        try {
           let succ = App.get_tab_succ(items)
 
           if (succ) {
@@ -59,6 +60,9 @@ App.close_tabs = (args = {}) => {
           else {
             await App.blank_tab()
           }
+        }
+        catch (err) {
+          App.error(err)
         }
       }
 

@@ -59,7 +59,6 @@ App.init = async () => {
   App.resolve_icons()
   App.setup_groups()
 
-  await App.check_boosted()
   await App.clear_show()
 
   App.init_tab_box()

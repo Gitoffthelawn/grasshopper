@@ -69,7 +69,6 @@ App.process_info = (args = {}) => {
     exclude: [],
     list: false,
     add_parent: true,
-    boosted: false,
   }
 
   App.def_args(def_args, args)
@@ -173,7 +172,6 @@ App.process_info = (args = {}) => {
     item.parent = args.info.openerTabId
     item.container_name = args.info.container_name
     item.container_color = args.info.container_color
-    item.boosted = args.info.boosted
     item.group = args.info.groupId
     item.group_name = args.info.group_name || ``
   }
