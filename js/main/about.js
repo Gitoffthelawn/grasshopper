@@ -75,8 +75,7 @@ App.about_credits_items = [
 App.about_links_items = [
   [`https://addons.mozilla.org/firefox/addon/grasshopper-urls`, `Firefox Store`],
   [`https://github.com/Merkoba/Grasshopper`, `GitHub Repo`],
-  [`https://groups.google.com/g/grasshopper-urls`, `Google Group`],
-  [`https://en.wikipedia.org/wiki/Grasshopper`, `Wikipedia`],
+  [`https://discord.gg/7ey4CnpRB9`, `Discord`],
 ]
 
 App.about_donate_monero = `84XEQKBLWYp9uNNn6bamfSFDkbbSzXXR64TpEJMW5puu4uur4B8uZVj1v9VXdYRfTQKoH9gnmAw57DkJoH2z6wcyM5CedwF`
