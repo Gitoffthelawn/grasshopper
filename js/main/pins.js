@@ -16,68 +16,49 @@ App.unpin_tab = async (id) => {
   }
 }
 
-App.pin_tabs = (item, force = false) => {
-  let items = []
+// Unpinned tabs go right after the remaining pins
+// So unpin in reverse to keep their original order
+App.change_pin_tabs = (ids, pin) => {
+  return async () => {
+    let list = pin ? ids : ids.slice(0).reverse()
 
-  for (let it of App.get_active_items({mode: `tabs`, item})) {
-    if (it.pinned) {
-      continue
+    for (let id of list) {
+      if (pin) {
+        await App.pin_tab(id)
+      }
+      else {
+        await App.unpin_tab(id)
+      }
     }
-
-    items.push(it)
   }
+}
+
+App.do_pin_tabs = (item, pin, force = false) => {
+  let items = App.get_active_items({mode: `tabs`, item}).filter(x => Boolean(x.pinned) !== pin)
 
   if (!items.length) {
     return
   }
 
   if (!force) {
-    force = App.check_warn(`warn_on_pin_tabs`, items)
+    force = App.check_warn(pin ? `warn_on_pin_tabs` : `warn_on_unpin_tabs`, items)
   }
 
   let ids = items.map(x => x.id)
 
   App.show_confirm({
-    message: `Pin items? (${ids.length})`,
-    confirm_action: async () => {
-      for (let id of ids) {
-        App.pin_tab(id)
-      }
-    },
+    message: `${pin ? `Pin` : `Unpin`} items? (${ids.length})`,
+    confirm_action: App.change_pin_tabs(ids, pin),
     force,
   })
 }
 
+App.pin_tabs = (item, force = false) => {
+  App.do_pin_tabs(item, true, force)
+}
+
 App.unpin_tabs = (item, force = false) => {
-  let items = []
-
-  for (let it of App.get_active_items({mode: `tabs`, item})) {
-    if (!it.pinned) {
-      continue
-    }
-
-    items.push(it)
-  }
-
-  if (!items.length) {
-    return
-  }
-
-  if (!force) {
-    force = App.check_warn(`warn_on_unpin_tabs`, items)
-  }
-
-  let ids = items.map(x => x.id)
-
-  App.show_confirm({
-    message: `Unpin items? (${ids.length})`,
-    confirm_action: async () => {
-      for (let id of ids) {
-        App.unpin_tab(id)
-      }
-    },
-    force,
-  })
+  App.do_pin_tabs(item, false, force)
 }
 
 App.toggle_pin = (item) => {
@@ -89,65 +70,15 @@ App.toggle_pin = (item) => {
   }
 }
 
+// The first item decides the action
 App.toggle_pin_tabs = (item) => {
-  let items = []
-  let action
+  let active = App.get_active_items({mode: `tabs`, item})
 
-  for (let it of App.get_active_items({mode: `tabs`, item})) {
-    if (!action) {
-      if (it.pinned) {
-        action = `unpin`
-      }
-      else {
-        action = `pin`
-      }
-    }
-
-    if (action === `pin`) {
-      if (it.pinned) {
-        continue
-      }
-    }
-    else if (action === `unpin`) {
-      if (!it.pinned) {
-        continue
-      }
-    }
-
-    items.push(it)
-  }
-
-  if (!items.length) {
+  if (!active.length) {
     return
   }
 
-  let force = App.check_warn(`warn_on_pin_tabs`, items)
-  let ids = items.map(x => x.id)
-  let msg = ``
-
-  if (action === `pin`) {
-    msg = `Pin items?`
-  }
-  else {
-    msg = `Unpin items?`
-  }
-
-  msg += ` (${ids.length})`
-
-  App.show_confirm({
-    message: msg,
-    confirm_action: async () => {
-      for (let id of ids) {
-        if (action === `pin`) {
-          App.pin_tab(id)
-        }
-        else {
-          App.unpin_tab(id)
-        }
-      }
-    },
-    force,
-  })
+  App.do_pin_tabs(item, !active[0].pinned)
 }
 
 App.get_last_pin_index = () => {
@@ -226,7 +157,7 @@ App.pin_all_tabs = () => {
 
 App.unpin_all_tabs = () => {
   App.change_all_tabs({
-    items: App.get_pinned_tabs(),
+    items: App.get_pinned_tabs().reverse(),
     warn: `warn_on_unpin_tabs`,
     message: `Unpin items`,
     action: App.unpin_tab,

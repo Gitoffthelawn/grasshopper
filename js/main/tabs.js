@@ -1744,7 +1744,7 @@ App.change_all_tabs = (args = {}) => {
     message: `${args.message}? (${ids.length})`,
     confirm_action: async () => {
       for (let id of ids) {
-        args.action(id)
+        await args.action(id)
       }
     },
     force,

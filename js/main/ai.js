@@ -40,6 +40,7 @@ App.ai_config = {
   history: [],
   words: 50,
   max_tokens: 1000,
+  max_history: 20,
 }
 
 App.talk_to_cael = async () => {
@@ -76,11 +77,8 @@ App.show_ai = (who, title) => {
     }
 
     if ([`cmd`, `ask`].includes(mode)) {
-      if (text.length < 10) {
-        return
-      }
-
-      if (!text.includes(` `)) {
+      if ((text.length < 10) || !text.includes(` `)) {
+        App.alert(`Please write a longer request`)
         return
       }
     }
@@ -156,6 +154,7 @@ App.ai_ask_cael = async (text, mode = `chat`) => {
       let cmds = App.get_command_summary(text)
 
       if (cmds.length === 0) {
+        App.alert(`No relevant commands found`)
         return
       }
 
@@ -200,6 +199,10 @@ App.ai_ask_cael = async (text, mode = `chat`) => {
 
     let res = await App.ask_ai(App.ai_config[`cael_system_${mode}`], text)
 
+    if ([`cmd`, `ask`].includes(mode)) {
+      App.ai_config.history = []
+    }
+
     if (!App.popup_is_open(`textarea`) || (App.textarea_args.id !== `ai_cael`)) {
       return
     }
@@ -211,17 +214,15 @@ App.ai_ask_cael = async (text, mode = `chat`) => {
 
     res = res.trim()
 
-    if ([`cmd`, `ask`].includes(mode)) {
-      App.ai_config.history = []
-    }
-
     if (!res) {
       App.alert(`Empty Response`)
       return
     }
 
     if (mode === `cmd`) {
-      if (res === `idk`) {
+      res = res.replace(/^```(?:json)?\s*/i, ``).replace(/\s*```$/, ``).trim()
+
+      if ([`idk`, `"idk"`].includes(res)) {
         App.alert(`I decided to do nothing`)
         return
       }
@@ -271,12 +272,13 @@ App.ai_ask_cael = async (text, mode = `chat`) => {
     }
   }
   catch (err) {
+    App.error(err)
+
     if (!App.popup_is_open(`textarea`) ||
     (App.textarea_args.id !== `ai_cael`)) {
       return
     }
 
-    App.error(err)
     App.alert(`Communication Breakdown`)
   }
 }
@@ -322,6 +324,7 @@ App.ask_ai = async (system, prompt) => {
     if (res) {
       App.ai_config.history.push({role: `user`, content: prompt})
       App.ai_config.history.push({role: `assistant`, content: res})
+      App.ai_config.history = App.ai_config.history.slice(-App.ai_config.max_history)
     }
 
     App.hide_alert()

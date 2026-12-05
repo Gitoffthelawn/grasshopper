@@ -37,38 +37,15 @@ App.math_eval_multiline = (text) => {
 
     try {
       // 2. Determine Operator
-      // Check for compound operators first because they contain "="
-      let operator = null
-
-      if (line.includes(`+=`)) {
-        operator = `+=`
-      }
-      else if (line.includes(`-=`)) {
-        operator = `-=`
-      }
-      else if (line.includes(`*=`)) {
-        operator = `*=`
-      }
-      else if (line.includes(`/=`)) {
-        operator = `/=`
-      }
-      else if (line.includes(`^=`)) {
-        operator = `^=`
-      }
-      else if (line.includes(`%=`)) {
-        operator = `%=`
-      }
-      else if (line.includes(`=`)) {
-        operator = `=`
-      }
+      // Only treat it as an assignment if it starts with a variable name
+      // This avoids confusing comparisons like == != <= >= with assignments
+      let assign = line.match(/^([a-zA-Z_]\w*)\s*([+\-*/^%]?=)(?!=)\s*(.*)$/)
 
       // 3. Handle Assignment
-      if (operator) {
-        let parts = line.split(operator)
-        let var_name = parts[0].trim()
-
-        // Join back in case the expression part contained the operator string
-        let expression = parts.slice(1).join(operator).trim()
+      if (assign) {
+        let var_name = assign[1]
+        let operator = assign[2]
+        let expression = assign[3]
 
         let value = parser.evaluate(expression, scope)
         let current_val = 0

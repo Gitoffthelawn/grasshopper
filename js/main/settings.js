@@ -781,6 +781,11 @@ App.get_settings_snapshot = (category = ``) => {
       }
     }
 
+    // Don't leak secrets like the AI key or the lock password
+    if (App.setting_props[key]?.type === `password`) {
+      continue
+    }
+
     // Only export changed settings
     if (props.value !== App.default_setting_string) {
       changed[key] = props
