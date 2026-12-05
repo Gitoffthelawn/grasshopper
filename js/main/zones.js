@@ -37,7 +37,7 @@ App.insert_header = async (args = {}) => {
   }
 
   await App.wait_for_tab_load(tab.id)
-  let header = App.get_item_by_id(args.item.mode, tab.id)
+  let header = await App.wait_for_tab_item(tab.id)
 
   if (!header) {
     return

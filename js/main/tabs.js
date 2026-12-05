@@ -1942,6 +1942,23 @@ App.wait_for_tab_load = (tab_id, timeout = 10000) => {
   })
 }
 
+// Waits until the tab has been processed into an item by onCreated
+App.wait_for_tab_item = async (tab_id, timeout = 5000) => {
+  let start = App.now()
+
+  while ((App.now() - start) < timeout) {
+    let item = App.get_item_by_id(`tabs`, tab_id)
+
+    if (item) {
+      return item
+    }
+
+    await App.sleep(50)
+  }
+
+  return App.get_item_by_id(`tabs`, tab_id)
+}
+
 App.focus_global_tab = async (item) => {
   await App.browser().windows.update(item.window_id, {focused: true})
   await App.browser().tabs.update(item.id, {active: true})
