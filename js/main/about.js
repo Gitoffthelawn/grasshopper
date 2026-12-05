@@ -73,8 +73,8 @@ App.about_credits_items = [
 ]
 
 App.about_links_items = [
-  [`https://github.com/Merkoba/Grasshopper`, `Firefox Store`],
-  [`https://addons.mozilla.org/es-ES/firefox/addon/grasshopper-urls`, `GitHub Repo`],
+  [`https://addons.mozilla.org/firefox/addon/grasshopper-urls`, `Firefox Store`],
+  [`https://github.com/Merkoba/Grasshopper`, `GitHub Repo`],
   [`https://groups.google.com/g/grasshopper-urls`, `Google Group`],
   [`https://en.wikipedia.org/wiki/Grasshopper`, `Wikipedia`],
 ]

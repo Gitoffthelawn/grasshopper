@@ -228,12 +228,6 @@ App.dragstart_action = (mode, e) => {
     App.drag_items = with_nodes
   }
 
-  App.drag_start_index = App.get_item_element_index({
-    mode,
-    element: App.drag_items[0].element,
-    include_all: true,
-  })
-
   App.drag_start_indices = App.drag_items.map((item) => {
     return App.get_item_element_index({
       mode,
@@ -352,7 +346,7 @@ App.dragend_action = (mode, e) => {
     return false
   }
 
-  let direction = drag_end_index < App.drag_start_index ? `up` : `down`
+  let direction = drag_end_index < App.drag_start_indices[0] ? `up` : `down`
   App.update_tabs_index(App.drag_items, direction)
 }
 

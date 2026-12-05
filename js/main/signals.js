@@ -205,7 +205,8 @@ App.do_send_signal = async (signal, from) => {
       return
     }
 
-    if ([
+    // fetch rejects GET requests that include a body
+    if ((obj.method !== `GET`) && [
       `arguments`,
       `send_tabs`,
       `send_settings`,

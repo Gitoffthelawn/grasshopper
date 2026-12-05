@@ -22,6 +22,7 @@ App.init = async () => {
   await App.stor_get_bookmark_folder_picks()
   await App.stor_get_history_picks()
   await App.stor_get_palette_history()
+  await App.stor_get_filter_history()
   await App.stor_get_datastore()
   await App.stor_get_memory()
   await App.check_init_mode()

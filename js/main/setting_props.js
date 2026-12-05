@@ -304,7 +304,7 @@ App.build_settings = () => {
       name: `Prompt Mode`,
       type: `menu`,
       value: `at_end`,
-      info: `Controls the position of the caret and higlight mode on text prompts`,
+      info: `Controls the position of the caret and highlight mode on text prompts`,
       version: 1,
       setup: (key) => {
         App.settings_make_menu(key, [
@@ -2569,7 +2569,7 @@ App.build_settings = () => {
       name: `Tab Box Scroll Info`,
       type: `checkbox`,
       value: true,
-      info: `Show the scroll percentange on the Tab Box title`,
+      info: `Show the scroll percentage on the Tab Box title`,
       version: 1,
     },
     tab_box_buttons: {
@@ -4974,7 +4974,7 @@ App.build_settings = () => {
         {name: `Google`, cmd: `g`, url: `https://www.google.com/search?q=%s`},
         {name: `Images`, cmd: `i`, url: `https://www.google.com/search?q=%s&tbm=isch`},
         {name: `YouTube`, cmd: `yt`, url: `https://www.youtube.com/results?search_query=%s`},
-        {name: `Wikpedia`, cmd: `wiki`, url: `https://en.wikipedia.org/w/index.php?search=%s&title=Special:Search&go=Go`},
+        {name: `Wikipedia`, cmd: `wiki`, url: `https://en.wikipedia.org/w/index.php?search=%s&title=Special:Search&go=Go`},
         {name: `DuckDuckGo`, cmd: `ddg`, url: `https://duckduckgo.com?q=%s`},
         {name: `Bing`, cmd: `b`, url: `https://www.bing.com/search?q=%s`},
         {name: `4get`, cmd: `4get`, url: `https://4get.ca/web?s=%s`},
@@ -5750,7 +5750,7 @@ App.build_settings = () => {
       version: 1,
     },
     auto_close_delay: {
-      name: `Recent Tabs Delay`,
+      name: `Auto Close Delay`,
       type: `number`,
       value: 24,
       placeholder: `Number`,

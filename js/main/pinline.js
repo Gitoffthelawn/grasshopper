@@ -78,7 +78,7 @@ App.do_check_pinline = () => {
     App.trigger_title(pinline, `wheel_down_pinline`)
 
     if (App.get_setting(`pinline_drag`)) {
-      pinline.title += `\nDrag to define pin delimeter`
+      pinline.title += `\nDrag to define pin delimiter`
     }
   }
 

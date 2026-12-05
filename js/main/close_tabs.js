@@ -802,6 +802,10 @@ App.check_clear_on_close = () => {
 }
 
 App.get_filtered_tabs_items = (pins, normal, unloaded) => {
+  if (!App.close_filtered_tabs_text) {
+    return []
+  }
+
   let items = App.get_all_tabs_items(pins, normal, unloaded)
   items = App.filter_items_by_title(items, App.close_filtered_tabs_text)
 

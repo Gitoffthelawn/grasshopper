@@ -54,7 +54,7 @@ App.select_item = (args = {}) => {
 
   // If the cursor is already outside or
   // if a tab hasn't been closed recently
-  // then run the function immidiately
+  // then run the function immediately
   let d = App.now() - App.close_tabs_date
 
   if (!App.mouse_inside || (d > App.close_tabs_min)) {

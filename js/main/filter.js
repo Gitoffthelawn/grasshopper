@@ -27,7 +27,6 @@ App.build_tab_filters = () => {
 }
 
 App.setup_filter = () => {
-  App.stor_get_filter_history()
   App.start_filter_debouncers()
 }
 

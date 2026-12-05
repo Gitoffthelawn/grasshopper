@@ -277,7 +277,7 @@ App.single_space = (s) => {
   return s.replace(/ +/g, ` `)
 }
 
-// | is ommitted on purpose
+// | is omitted on purpose
 App.escape_regex = (s) => {
   return s.replace(/[.*+?^${}()[\]\\]/g, `\\$&`)
 }
@@ -328,7 +328,7 @@ App.text_with_empty_lines = () => {
 }
 
 App.make_html_safe = (s) => {
-  return s.replace(/</g, `&lt;`).replace(/>/g, `&gt;`)
+  return s.replace(/&/g, `&amp;`).replace(/</g, `&lt;`).replace(/>/g, `&gt;`)
 }
 
 App.is_object = (o) => {
@@ -638,10 +638,10 @@ App.item_or_items = (value, what) => {
 }
 
 App.fix_url = (url) => {
-  url = url.toLowerCase().trim()
-  let protocols = [`http://`, `https://`]
+  url = url.trim()
 
-  if (!protocols.some(p => url.startsWith(p))) {
+  // Don't lowercase the whole URL, paths and queries are case sensitive
+  if (!/^https?:\/\//i.test(url)) {
     url = `https://${url}`
   }
 
@@ -704,7 +704,7 @@ App.boolstring = (s) => {
   return s && (s === `true`)
 }
 
-App.indent = (s, n) => {
+App.indent = (s) => {
   let lines = s.split(`\n`).map(x => x.trim())
   return lines.join(`\n`)
 }
