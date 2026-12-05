@@ -1,9 +1,7 @@
 App.update_command_history = (cmd) => {
-  App.command_history = App.command_history.filter(x => x !== cmd)
-
-  // Remove non-existent commands
+  // Remove this command and non-existent commands
   App.command_history = App.command_history.filter(x => {
-    return App.commands.some(y => y.cmd === x)
+    return (x !== cmd) && App.commands.some(y => y.cmd === x)
   })
 
   App.command_history.unshift(cmd)
@@ -11,41 +9,37 @@ App.update_command_history = (cmd) => {
   App.sort_commands()
 }
 
-App.sort_commands = () => {
-  function sort(what) {
-    let items = `command_${what}_items`
-    App[items] = App.commands.slice(0)
-    let setting = App.get_setting(`command_${what}_sort`)
+App.compare_recent_commands = (cmd_a, cmd_b) => {
+  let ia = App.command_history.indexOf(cmd_a)
+  let ib = App.command_history.indexOf(cmd_b)
 
-    if (setting === `none`) {
-      // Do nothing
-    }
-    else if (setting === `recent`) {
-      App[items].sort((a, b) => {
-        let ia = App.command_history.indexOf(a.cmd)
-        let ib = App.command_history.indexOf(b.cmd)
-
-        if ((ia !== -1) && (ib !== -1)) {
-          return ia - ib
-        }
-
-        if (ia !== -1) {
-          return -1
-        }
-
-        if (ib !== -1) {
-          return 1
-        }
-      })
-    }
-    else if (setting === `alpha`) {
-      App[items].sort((a, b) => {
-        return a.name.localeCompare(b.name)
-      })
-    }
+  if ((ia !== -1) && (ib !== -1)) {
+    return ia - ib
   }
 
-  sort(`palette`)
+  if (ia !== -1) {
+    return -1
+  }
+
+  if (ib !== -1) {
+    return 1
+  }
+
+  return 0
+}
+
+App.sort_commands = () => {
+  let items = App.commands.slice(0)
+  let setting = App.get_setting(`command_palette_sort`)
+
+  if (setting === `recent`) {
+    items.sort((a, b) => App.compare_recent_commands(a.cmd, b.cmd))
+  }
+  else if (setting === `alpha`) {
+    items.sort((a, b) => a.name.localeCompare(b.name))
+  }
+
+  App.command_palette_items = items
 }
 
 App.get_command = (cmd) => {
@@ -190,8 +184,10 @@ App.check_command = (command, args = {}) => {
       }
     }
 
-    if (App.get_color(args.item)) {
-      args.color = App.get_color(args.item)
+    let color = App.get_color(args.item)
+
+    if (color) {
+      args.color = color
     }
 
     args.some_edits = false
@@ -361,21 +357,19 @@ App.check_command = (command, args = {}) => {
     }
   }
 
-  if (valid) {
-    if (command.modes) {
-      if (command.modes.includes(`items`)) {
-        if (!args.on_items) {
-          valid = false
-        }
-      }
-      else if (command.modes.includes(`search`)) {
-        if (!App.search_modes.includes(args.mode)) {
-          valid = false
-        }
-      }
-      else if (!command.modes.includes(args.mode)) {
+  if (command.modes) {
+    if (command.modes.includes(`items`)) {
+      if (!args.on_items) {
         valid = false
       }
+    }
+    else if (command.modes.includes(`search`)) {
+      if (!App.search_modes.includes(args.mode)) {
+        valid = false
+      }
+    }
+    else if (!command.modes.includes(args.mode)) {
+      valid = false
     }
   }
 
@@ -464,8 +458,6 @@ App.check_dead_commands = () => {
       if (key.endsWith(`_header`)) {
         continue
       }
-
-      let value = App.setting_props[key].value
 
       if (key === `double_click_item`) {
         check(value, key)
@@ -709,20 +701,7 @@ App.sort_command_menu = (items) => {
         return 0
       }
 
-      let ia = App.command_history.indexOf(a.cmd)
-      let ib = App.command_history.indexOf(b.cmd)
-
-      if ((ia !== -1) && (ib !== -1)) {
-        return ia - ib
-      }
-
-      if (ia !== -1) {
-        return -1
-      }
-
-      if (ib !== -1) {
-        return 1
-      }
+      return App.compare_recent_commands(a.cmd, b.cmd)
     })
   }
   else if (setting === `alpha`) {
@@ -821,11 +800,7 @@ App.open_command = (command) => {
 App.make_command_summary = () => {
   App.command_summary = []
 
-  for (let cmd of App.commands) {
-    if (cmd.name.startsWith(App.private_command_symbol)) {
-      continue
-    }
-
+  for (let cmd of App.get_public_commands()) {
     App.command_summary.push({
       name: cmd.name,
       info: cmd.info,
@@ -850,51 +825,25 @@ App.get_command_summary = (text = ``) => {
   })
 
   for (let cmd of App.command_summary) {
-    for (let word of words) {
-      if (cmd.name.toLowerCase().includes(word)) {
-        items.push(cmd)
-        continue
-      }
+    let fields = [cmd.name, cmd.key, cmd.info].map(x => (x || ``).toLowerCase())
 
-      if (cmd.key.toLowerCase().includes(word)) {
-        items.push(cmd)
-        continue
-      }
-
-      if (cmd.info.toLowerCase().includes(word)) {
-        items.push(cmd)
-        continue
-      }
+    // Add each command once even if several words match
+    if (words.some(word => fields.some(f => f.includes(word)))) {
+      items.push(cmd)
     }
   }
 
   return items
 }
 
+App.is_private_command = (cmd) => {
+  return cmd.name.startsWith(App.private_command_symbol)
+}
+
 App.get_public_commands = () => {
-  let cmds = []
-
-  for (let cmd of App.commands) {
-    if (cmd.name.startsWith(App.private_command_symbol)) {
-      continue
-    }
-
-    cmds.push(cmd)
-  }
-
-  return cmds
+  return App.commands.filter(x => !App.is_private_command(x))
 }
 
 App.get_private_commands = () => {
-  let cmds = []
-
-  for (let cmd of App.commands) {
-    if (!cmd.name.startsWith(App.private_command_symbol)) {
-      continue
-    }
-
-    cmds.push(cmd)
-  }
-
-  return cmds
+  return App.commands.filter(x => App.is_private_command(x))
 }

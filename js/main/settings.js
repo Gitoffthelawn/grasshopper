@@ -2823,16 +2823,11 @@ App.get_setting_summary = (text = ``) => {
   })
 
   for (let set of App.setting_summary) {
-    for (let word of words) {
-      if (set.name.toLowerCase().includes(word)) {
-        items.push(set)
-        continue
-      }
+    let fields = [set.name, set.info].map(x => (x || ``).toLowerCase())
 
-      if (set.info.toLowerCase().includes(word)) {
-        items.push(set)
-        continue
-      }
+    // Add each setting once even if several words match
+    if (words.some(word => fields.some(f => f.includes(word)))) {
+      items.push(set)
     }
   }
 
